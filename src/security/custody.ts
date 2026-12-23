@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { artifact, createPrivate, directory, privateFile, readBounded, reference } from "./files.js";
 import { authorize, Denied, isAction, isCase } from "./scope.js";
+import { requireCatalog } from "./files.js";
+import { catalog, render } from "./review.js";
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
@@ -42,11 +44,14 @@ function ledger(db: DatabaseSync, root: string) {
     createHmac("sha256", key).update(JSON.stringify([seq, prior, detail])).digest("hex");
   let seq = 0, prior = "";
   const recorded = new Map<string, string>();
+  const approvals = new Map<string,string>();
   for (const row of db.prepare("SELECT * FROM events ORDER BY seq").iterate()) {
     if (row.seq !== ++seq || typeof row.detail !== "string" || row.mac !== sign(seq, prior, row.detail))
       throw new Denied("unavailable");
     prior = row.mac;
     const event = JSON.parse(row.detail);
+    if (event.action === "approve" && event.result === "allowed") approvals.set(event.id,event.digest);
+    if (["draft","approve","import"].includes(event.action) && event.result!=="allowed") approvals.delete(event.id);
     if (event.action === "import" && event.result === "allowed")
       recorded.set(event.id + "/" + event.revision, event.digest + event.policy);
   }
@@ -59,19 +64,20 @@ function ledger(db: DatabaseSync, root: string) {
     recorded.delete(k);
   }
   if (recorded.size) throw new Denied("unavailable");
-  return (detail: string) => {
+  const append = (detail: string) => {
     const mac = sign(seq + 1, prior, detail);
     db.prepare("INSERT INTO events VALUES(?,?,?)").run(seq + 1, detail, mac);
     if (db.prepare("UPDATE audit.head SET seq=?,mac=? WHERE singleton=1").run(seq + 1, mac).changes !== 1)
       throw new Denied("unavailable");
   };
+  return {append, approvals};
 }
 
 export function execute(root: string, args: readonly string[], now = Date.now) {
   directory(root);
   using db = connect(root);
   db.exec("BEGIN IMMEDIATE");
-  const append = ledger(db, root);
+  const {append, approvals} = ledger(db, root);
   const [action, id, version] = args;
   const revision = Number(version);
   const base = { actor: "local-owner", action: isAction(action) ? action : "invalid",
@@ -80,7 +86,7 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
   let policy = "", destination = "", output = "", digest = "";
   db.exec("SAVEPOINT operation");
   try {
-    if (args.length !== 3 || !isAction(action) || !isCase(id) || String(revision) !== version)
+    if (args.length !== (action==="approve" ? 4 : 3) || !isAction(action) || !isCase(id) || String(revision) !== version)
       throw new Denied("invalid");
     const check = () => {
       const instant = now();
@@ -91,6 +97,11 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
       if (policy && policy !== current) throw new Denied("revision");
       policy = current;
       authorize(grant, id, action, revision, instant);
+      if (action==="draft" || action==="approve") {
+        authorize(grant,id,"read",revision,instant);
+        authorize(grant,id,"reference",revision,instant);
+        authorize(grant,id,"draft",revision,instant);
+      }
     };
     check();
     const latest = db.prepare("SELECT * FROM evidence WHERE id=? ORDER BY revision DESC LIMIT 1").get(id);
@@ -99,10 +110,26 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
     if (action === "reference") {
       output = reference(join(root, "..", ".jc-public"));
     } else if (action === "import") {
-      const raw = artifact(root, id);
+      const raw = artifact(root, id, true);
       digest = hash(raw);
       if (latest?.revision === revision && latest.digest !== digest) throw new Denied("revision");
       db.prepare("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?,?)").run(id, revision, raw, digest, policy);
+    } else if (action==="draft" || action==="approve") {
+      if (latest?.revision!==revision || !String(latest.payload).startsWith('{"version":'))
+        throw new Denied("revision");
+      const verify = () => {
+        requireCatalog(join(root,"..",".jc-public"));
+        if (artifact(root,id)!==latest.payload) throw new Denied("revision");
+      };
+      verify();
+      const history = db.prepare("SELECT revision,digest,payload FROM evidence WHERE id=? ORDER BY revision")
+        .all(id).map(row=>({revision:Number(row.revision),digest:String(row.digest),payload:String(row.payload)}));
+      const draft = render(id, history);
+      digest = hash(JSON.stringify([policy,catalog,draft]));
+      if (action==="approve" && args[3]!==digest) throw new Denied("revision");
+      output = action==="approve" ? "approved" :
+        JSON.stringify({digest,approved:approvals.get(id)===digest,report:JSON.parse(draft)});
+      verify();
     } else {
       if (latest?.revision !== revision) throw new Denied("revision");
       output = String(latest.payload);

@@ -2,6 +2,7 @@ import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { spawnSync } from "node:child_process";
@@ -11,12 +12,12 @@ const grant = { case:"A", purpose:"synthetic-review", revision:1, from:1, until:
   revoked:false, allow:["read","import","export","reference"], exclude:[] };
 const raw = '{"case":"A","build":"Red"}';
 test("pilot dependency graph excludes outbound, search, child and analytics clients", () => {
-  const modules = ["security/scope","security/files","security/custody","app/cases","app/public-fixture"];
+  const modules = ["security/scope","security/files","security/custody","security/intake","security/review","app/cases","app/public-fixture"];
   for (const name of modules) {
     const code = readFileSync(resolve("src/"+name+".ts"),"utf8");
     for (const [,dependency] of code.matchAll(/from "([^"]+)"/g)) {
       assert.ok(["node:crypto","node:fs","node:path","node:sqlite","./scope.js","./files.js",
-        "../security/files.js","../security/custody.js"].includes(dependency!));
+        "./intake.js","./review.js","../security/files.js","../security/custody.js"].includes(dependency!));
       if (name==="app/public-fixture") assert.ok(!dependency!.includes("custody"));
     }
     assert.doesNotMatch(code,/\b(fetch|WebSocket|require|eval|import)\s*\(|process\.env/);
@@ -139,3 +140,97 @@ for (const change of ["DELETE FROM events","UPDATE events SET detail='{}'","UPDA
     assert.throws(()=>statSync(f.path("A-1.export.json")));
   });
 }
+
+function finding(ruleId="JC-1", build:string|null="Red", component:string|null="ui", backport=false) {
+  return {ruleId,level:"warning",message:{text:"Synthetic observation"},properties:{component,build,backport}};
+}
+function report(...results:ReturnType<typeof finding>[]) {
+  return JSON.stringify({version:"2.1.0",runs:[{tool:{driver:{name:"Fixture"}},properties:{case:"A"},results}]});
+}
+function review(t:TestContext) {
+  const f = fixture(t);
+  assert.equal(f.cli("public-fixture","catalog-v1").status,0);
+  const allow = [...grant.allow,"draft","approve"];
+  const ingest = (revision:number,raw:string)=>{
+    f.policy({revision,allow});
+    f.write("A.json",raw);
+    f.run("import",String(revision));
+  };
+  return {...f,allow,ingest};
+}
+
+test("30 synthetic case replays preserve exact payloads, source pointers and ambiguity",t=>{
+  const f = review(t);
+  for (let i=0;i<30;i++) {
+    const row = finding(["JC-1","JC-2","JC-3","JC-4","JC-10"][i%5],
+      ["Red",null,"Green"][Math.floor(i/5)%3],i<15?"ui":"store");
+    const raw = report(row,row,finding("JC-1",null,null),finding("JC-1",null,null));
+    const version = String(i+1);
+    f.ingest(i+1,raw);
+    f.run("import",version);
+    assert.equal(f.run("read",version),raw);
+    const first = f.run("draft",version);
+    assert.equal(first,f.run("draft",version));
+    const rows = JSON.parse(first).report.observations;
+    assert.equal(rows.length,3*(i+1));
+    assert.deepEqual(rows.at(-3).spans,["/runs/0/results/0","/runs/0/results/1"]);
+    assert.notEqual(rows.at(-2).identity,rows.at(-1).identity);
+    assert.equal(rows.at(-1).retestOf,null);
+  }
+  assert.equal(f.sql("SELECT * FROM evidence").length,30);
+  assert.equal(f.sql("SELECT * FROM events WHERE json_extract(detail,'$.action')='import'").length,60);
+});
+
+test("exact catalog matching separates severity, uncertainty and conflicting evidence",t=>{
+  const f = review(t);
+  f.ingest(1,report(finding(),finding("JC-2"),finding("JC-3"),finding("JC-4"),
+    finding("JC-10"),finding("JC-1",null,"store",true)));
+  const rows = JSON.parse(f.run("draft")).report.observations;
+  assert.equal(rows[0].scannerSeverity,"warning");
+  assert.equal(rows[0].advisory.severity,"moderate");
+  assert.equal(rows[0].advisory.independentSources,1);
+  assert.equal(rows[4].advisory,null);
+  assert.deepEqual(rows.slice(1).map((r:{issues:string[]})=>r.issues),
+    [["stale"],["superseded"],["disputed"],["unknown advisory"],["missing version","backport requires verification"]]);
+  f.ingest(2,report(finding(),finding("JC-1","Green")));
+  const conflict = JSON.parse(f.run("draft","2")).report.observations.slice(-2);
+  assert.notEqual(conflict[0].identity,conflict[1].identity);
+  assert.equal(conflict[0].assessment,"unresolved");
+  f.write("../.jc-public/catalog-v1.json","{}");
+  assert.throws(()=>f.run("draft","2"));
+});
+
+test("draft review binds the exact evidence and links a correction without closing",t=>{
+  const f = review(t);
+  f.ingest(1,report(finding()));
+  const draft = JSON.parse(f.cli("cases","draft","A","1").stdout);
+  assert.equal(f.cli("cases","approve","A","1",draft.digest).status,0);
+  assert.equal(JSON.parse(f.run("draft")).approved,true);
+  const changed = report(finding("JC-1","Green"));
+  f.write("A.json",changed);
+  assert.throws(()=>f.run("draft"));
+  f.write("A.json",report(finding()));
+  assert.equal(JSON.parse(f.run("draft")).approved,false);
+  f.ingest(2,changed);
+  assert.equal(f.cli("cases","approve","A","2",draft.digest).status,1);
+  const next = JSON.parse(f.run("draft","2"));
+  assert.equal(next.approved,false);
+  assert.equal(next.report.state,"open");
+  assert.equal(next.report.observations[1].retestOf,draft.report.observations[0].observation);
+});
+
+test("quarantine rejects unsupported SARIF and draft grants require read and reference",t=>{
+  const f = review(t);
+  f.policy({allow:f.allow});
+  for (const raw of [report(),report(finding()).replace("Fixture","Unknown"),"{",report(finding()).replace('"A"','"B"')]) {
+    f.write("A.json",raw);
+    assert.throws(()=>f.run("import"));
+    assert.throws(()=>statSync(f.path("A.json")));
+  }
+  assert.equal(readdirSync(f.root).filter(n=>n.endsWith(".quarantine")).length,4);
+  assert.equal(f.sql("SELECT * FROM evidence").length,0);
+  f.policy({allow:["import","draft","read"]});
+  f.write("A.json",report(finding()));
+  f.run("import");
+  assert.throws(()=>f.run("draft"));
+});
