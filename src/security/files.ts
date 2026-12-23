@@ -1,6 +1,10 @@
 import { constants, closeSync, fstatSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Denied, exact, type CaseId } from "./scope.js";
+import { parseReport } from "./intake.js";
+import { catalog } from "./review.js";
+import { renameSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 
 export function directory(path: string, create = false) {
   const full = resolve(path);
@@ -32,7 +36,7 @@ export function readBounded(path: string, max = 1024) {
       n += count;
     }
     if (n > max || n !== stat.size) throw new Denied("invalid");
-    return new TextDecoder("utf8", { fatal: true }).decode(data.subarray(0, n));
+    return new TextDecoder("utf8", { fatal: true, ignoreBOM:true }).decode(data.subarray(0, n));
   } finally { closeSync(fd); }
 }
 
@@ -43,8 +47,23 @@ export function createPrivate(path: string, data: string) {
 
 // Accept only one canonical representation. Unknown fields, duplicate keys,
 // extra bytes and arbitrary text cannot enter custody, search or exports.
-export function artifact(root: string, id: CaseId) {
-  const raw = readBounded(join(root, id + ".json"), 128);
+export function artifact(root: string, id: CaseId, quarantine = false) {
+  const path = join(root, id + ".json");
+  privateFile(path);
+  try {
+    const raw = readBounded(path, 4096);
+    if (raw.startsWith('{"version":')) {
+      parseReport(raw, id);
+      return raw;
+    }
+    return legacy(raw, id);
+  } catch {
+    if (quarantine) renameSync(path, join(root, id + "-" + randomUUID() + ".quarantine"));
+    throw new Denied("invalid");
+  }
+}
+
+function legacy(raw: string, id: CaseId) {
   const value: unknown = JSON.parse(raw);
   if (!exact(value, ["case", "build"]) || value.case !== id
     || !["Red", "Blue", "Green"].some(b => b === value.build)
@@ -56,8 +75,12 @@ export function artifact(root: string, id: CaseId) {
 // A case read has no updater, URL, free-text search or network fallback.
 const registered = '{"source":"fixture-v1","requiredBuild":"Green"}';
 export function publish(root: string, source: string) {
+  if (source === "catalog-v1") return createPrivate(join(directory(root), "catalog-v1.json"), catalog);
   if (source !== "fixture-v1") throw new Denied("invalid");
   createPrivate(join(directory(root), "fixture-v1.json"), registered);
+}
+export function requireCatalog(root:string) {
+  if (readBounded(join(directory(root),"catalog-v1.json"),4096)!==catalog) throw new Denied("invalid");
 }
 export function reference(root: string) {
   const text = readBounded(join(directory(root), "fixture-v1.json"));
