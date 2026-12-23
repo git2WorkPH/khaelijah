@@ -2,7 +2,7 @@
 
 ## Start here
 
-[Phase 0](../Acceptance/PHASE-0.md) is verified. Timing remains deferred. The AI adjudication exception applies only to synthetic-v1. Next seek a Phase 1 decision before implementing B03. Earlier next actions below are historical.
+Read [Phase 1](../Acceptance/PHASE-1.md), then the [backlog](../../docs/engineering-review/10-engineering-backlog.md) and test/security-foundations.test.ts. Seek approval before Phase 2 B07. Timing remains deferred. The AI adjudication exception applies only to synthetic-v1. Earlier next actions below are historical.
 
 ## Historical context
 

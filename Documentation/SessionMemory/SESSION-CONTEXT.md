@@ -2,7 +2,7 @@
 
 ## Current milestone
 
-Phase 0 VERIFIED on task/phase-0-security-baseline from master 40f0296. [Acceptance record](../Acceptance/PHASE-0.md) covers both runtimes and the approved untimed, AI-adjudicated synthetic baseline. Timing deferred. Keep TASK-019 paused and sealed. Next decision is Phase 1 scope and B03 authorisation policy.
+Phase 1 B03–B06 VERIFIED. Read the [exercise and limits](../Acceptance/PHASE-1.md). Next decision is Phase 2 starting with B07. Timing remains deferred and TASK-019 paused and sealed.
 
 ## Earlier milestone
 
