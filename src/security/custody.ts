@@ -1,0 +1,129 @@
+import { createHmac, randomBytes, createHash } from "node:crypto";
+import { lstatSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { artifact, createPrivate, directory, privateFile, readBounded, reference } from "./files.js";
+import { authorize, Denied, isAction, isCase } from "./scope.js";
+
+const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+
+// Attached rollback-journal databases commit together on one local filesystem.
+function connect(root: string) {
+  const main = join(root, "cases.sqlite"), audit = join(root, "audit.sqlite");
+  for (const file of [main, audit]) {
+    privateFile(file);
+    for (const ext of ["-journal", "-wal", "-shm"]) if (lstatSync(file + ext, { throwIfNoEntry: false })) privateFile(file + ext);
+  }
+  const db = new DatabaseSync(main, { timeout: 2000 });
+  try {
+    db.prepare("ATTACH DATABASE ? AS audit").run(audit);
+    db.exec("PRAGMA trusted_schema=OFF; PRAGMA journal_mode=DELETE; PRAGMA audit.journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA audit.synchronous=FULL");
+    return db;
+  } catch (e) { db.close(); throw e; }
+}
+
+export function initialize(root: string) {
+  directory(root, true);
+  createPrivate(join(root, "key"), randomBytes(32).toString("hex"));
+  for (const file of ["cases.sqlite", "audit.sqlite"]) createPrivate(join(root, file), "");
+  using db = connect(root);
+  db.exec(`BEGIN IMMEDIATE;
+    CREATE TABLE evidence(id TEXT, revision INTEGER, payload TEXT NOT NULL, digest TEXT NOT NULL, policy TEXT NOT NULL, PRIMARY KEY(id, revision)) STRICT;
+    CREATE TABLE events(seq INTEGER PRIMARY KEY, detail TEXT NOT NULL, mac TEXT NOT NULL) STRICT;
+    CREATE TABLE audit.head(singleton INTEGER PRIMARY KEY CHECK(singleton=1), seq INTEGER NOT NULL, mac TEXT NOT NULL) STRICT;
+    INSERT INTO audit.head VALUES(1,0,'');
+    COMMIT`);
+}
+
+function ledger(db: DatabaseSync, root: string) {
+  const key = readBounded(join(root, "key"), 64);
+  if (!/^[a-f0-9]{64}$/.test(key)) throw new Denied("unavailable");
+  const sign = (seq: number, prior: string, detail: string) =>
+    createHmac("sha256", key).update(JSON.stringify([seq, prior, detail])).digest("hex");
+  let seq = 0, prior = "";
+  const recorded = new Map<string, string>();
+  for (const row of db.prepare("SELECT * FROM events ORDER BY seq").iterate()) {
+    if (row.seq !== ++seq || typeof row.detail !== "string" || row.mac !== sign(seq, prior, row.detail))
+      throw new Denied("unavailable");
+    prior = row.mac;
+    const event = JSON.parse(row.detail);
+    if (event.action === "import" && event.result === "allowed")
+      recorded.set(event.id + "/" + event.revision, event.digest + event.policy);
+  }
+  const head = db.prepare("SELECT seq,mac FROM audit.head WHERE singleton=1").get();
+  if (head?.seq !== seq || head.mac !== prior || seq >= 10000) throw new Denied("unavailable");
+  for (const row of db.prepare("SELECT * FROM evidence").iterate()) {
+    const k = row.id + "/" + row.revision;
+    if (typeof row.payload !== "string" || hash(row.payload) !== row.digest
+      || recorded.get(k) !== row.digest + String(row.policy)) throw new Denied("unavailable");
+    recorded.delete(k);
+  }
+  if (recorded.size) throw new Denied("unavailable");
+  return (detail: string) => {
+    const mac = sign(seq + 1, prior, detail);
+    db.prepare("INSERT INTO events VALUES(?,?,?)").run(seq + 1, detail, mac);
+    if (db.prepare("UPDATE audit.head SET seq=?,mac=? WHERE singleton=1").run(seq + 1, mac).changes !== 1)
+      throw new Denied("unavailable");
+  };
+}
+
+export function execute(root: string, args: readonly string[], now = Date.now) {
+  directory(root);
+  using db = connect(root);
+  db.exec("BEGIN IMMEDIATE");
+  const append = ledger(db, root);
+  const [action, id, version] = args;
+  const revision = Number(version);
+  const base = { actor: "local-owner", action: isAction(action) ? action : "invalid",
+    id: isCase(id) ? id : "invalid", revision: Number.isSafeInteger(revision) ? revision : 0,
+    at: Date.now(), parser: 1 };
+  let policy = "", destination = "", output = "", digest = "";
+  db.exec("SAVEPOINT operation");
+  try {
+    if (args.length !== 3 || !isAction(action) || !isCase(id) || String(revision) !== version)
+      throw new Denied("invalid");
+    const check = () => {
+      const instant = now();
+      const raw = readBounded(join(root, id + ".grant.json"));
+      const grant: unknown = JSON.parse(raw);
+      if (JSON.stringify(grant) !== raw) throw new Denied("invalid");
+      const current = hash(raw);
+      if (policy && policy !== current) throw new Denied("revision");
+      policy = current;
+      authorize(grant, id, action, revision, instant);
+    };
+    check();
+    const latest = db.prepare("SELECT * FROM evidence WHERE id=? ORDER BY revision DESC LIMIT 1").get(id);
+    if (latest && (Number(latest.revision) > revision || (latest.revision === revision && latest.policy !== policy)))
+      throw new Denied("revision");
+    if (action === "reference") {
+      output = reference(join(root, "..", ".jc-public"));
+    } else if (action === "import") {
+      const raw = artifact(root, id);
+      digest = hash(raw);
+      if (latest?.revision === revision && latest.digest !== digest) throw new Denied("revision");
+      db.prepare("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?,?)").run(id, revision, raw, digest, policy);
+    } else {
+      if (latest?.revision !== revision) throw new Denied("revision");
+      output = String(latest.payload);
+      if (action === "export") {
+        destination = join(root, id + "-" + revision + ".export.json");
+        if (lstatSync(destination, { throwIfNoEntry: false })) throw new Denied("revision");
+      }
+    }
+    digest ||= hash(output);
+    check();
+  } catch (error) {
+    db.exec("ROLLBACK TO operation");
+    append(JSON.stringify({ ...base, policy, result: error instanceof Denied ? error.reason : "unavailable" }));
+    db.exec("COMMIT");
+    throw new Denied("unavailable");
+  }
+  append(JSON.stringify({ ...base, policy, digest, result: "allowed" }));
+  db.exec("COMMIT");
+  if (destination) {
+    createPrivate(destination, output);
+    return "exported";
+  }
+  return output || "imported";
+}

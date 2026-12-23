@@ -1,6 +1,6 @@
 # JC Model
 
-The approved priority is [Phase 0 of the offline security review pilot](Documentation/Acceptance/PHASE-0.md). After building, run `pnpm baseline:review` in a terminal for seven fictional evidence decisions. Use digits only. This pilot has no target access or finding import. The earlier experiments below remain available separately.
+Start with the [Phase 1 offline synthetic walkthrough](Documentation/Acceptance/PHASE-1.md) to grant access, import a fictional build, compare it with a local reference and export the evidence. For the [Phase 0 manual exercise](Documentation/Acceptance/PHASE-0.md), run `pnpm baseline:review` after building. The pilot has no live target access or real report intake. The earlier experiments below remain separate.
 
 JC Model is a TypeScript-only experiment in building a custom language model, a separately updated knowledge layer, and an application-building assistant.
 
