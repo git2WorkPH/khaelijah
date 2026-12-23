@@ -1,0 +1,20 @@
+# Proposed phased investment
+
+These are decision gates, without implementation authority. Estimates assume one experienced engineer, a part-time security reviewer, a single local operator, one input format and one advisory family. They exclude waiting for approvals, obtaining enough independently labelled cases, a hosted service, model training and live assessment execution. The ranges are planning estimates. They overlap with the remediation estimates in [07](07-application-security-review.md).
+
+| Phase and effort | Objective and deliverables | Dependencies | Acceptance and stop conditions | Main risk |
+| --- | --- | --- | --- | --- |
+| 0 · 1 week | Establish reproducible baseline, approved scope, data flow, exclusions, manual comparator and threat model. | Owner agrees to offline pilot and names decision roles. | Clean build and test record for selected base. Every entry point assigned a trust class. Synthetic data only. Stop if release provenance or scope is unclear. | Assuming task-branch features exist on master. |
+| 1 · 2–4 weeks | Stabilise scoped access, protected local intake, event history and public/private boundary. | Phase 0, approved retention and identity model. | Denied, expired, revoked and cross-case operations fail in every defined fixture. No synthetic marker reaches external sinks. Interrupted import resumes exactly once. | SQLite file access outside the application. |
+| 2 · 2–4 weeks | Import one existing finding format, correlate evidence, add classifications, draft reports and track remediation evidence. | Phase 1, reviewer rubric and approved public snapshot. | Replay at least 30 synthetic cases including duplicates, corrections and missing evidence. Every report assertion links to a source or is clearly unresolved. No automatic closure. | Product and version ambiguity. |
+| 3 · 3–5 weeks | Implement deterministic claim checks, contradiction handling, abstention and shadow measurement. | Phase 2, independent adjudicators and frozen test partitions. | All policy fixtures pass. Publish precision, recall, coverage, reviewer time and errors. Keep automation off until [validation gates](05-automated-validation-strategy.md) pass. | Correlated labels and limited sample size. |
+| 4 · 2–3 weeks | Version knowledge, rules and prompts, trace withdrawals, evaluate candidate changes and rehearse rollback. | Phase 3 baseline and explicit source rights. | Revocation blocks all affected current outputs in fixtures. Replaying a prior eligible release reproduces the expected decisions. No unapproved training records. | Self-reinforcing generated content. |
+| 5 · 3–5 weeks | Harden local release, recovery, monitoring, capacity and incident response. | Prior gates, approved service levels and independent security review. | Restore to an isolated environment, replay sample reports, test cancellation and audit outages, meet agreed load and recovery goals. Release requires explicit sign-off. | Recovery or operating cost exceeds benefit. |
+
+Total indicative engineering effort is 13–22 weeks. Re-estimate after Phase 0. The first reviewable milestone is one offline import producing a verifiable draft, an unresolved claim and a repeatable decision trail. The initial 30 examples test mechanics only.
+
+## Existing work
+
+Keep TASK-001–016 as historical deliveries. Preserve TASK-019 as incomplete with its sealed benchmark. Propose suspending further architecture training and TASK-018 workspace changes. Reuse TASK-020 release concepts and TASK-017 evidence checks where applicable. Any change to approved tasks requires an explicit roadmap decision. Review the differences between local master and the task branch before selecting code for implementation. No merge is implied.
+
+At each checkpoint record support effort, storage growth, elapsed processing time and manual correction cost. If the deterministic workflow already meets objectives, defer model investment. If assisted drafts increase serious errors or review time, disable them and retain evidence-only output.

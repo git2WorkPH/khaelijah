@@ -1,5 +1,7 @@
 # JC Model
 
+The approved priority is [Phase 0 of the offline security review pilot](Documentation/Acceptance/PHASE-0.md). After building, run `pnpm baseline:review` in a terminal for seven fictional evidence decisions. Use digits only. This pilot has no target access or finding import. The earlier experiments below remain available separately.
+
 JC Model is a TypeScript-only experiment in building a custom language model, a separately updated knowledge layer, and an application-building assistant.
 
 The central idea is to keep **learned model capabilities** separate from **current information**. Training changes model weights. Updating the knowledge layer changes the evidence available at answer time, without retraining the model.
@@ -8,7 +10,7 @@ Three separate paths exist today: a local retrieval/template-planning demonstrat
 
 ## Quick start
 
-Use Node.js 22.16+ (development verified on Node 26) and pnpm. The internet knowledge commands require the built-in `node:sqlite` API. Run commands from the repository root.
+Reference tools are Node 26.1.0 and pnpm 12.21.0. The build, test suite and demo CLI also passed on the declared minimum Node 22.16.0. The internet knowledge commands require the built-in `node:sqlite` API. Run commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -129,7 +131,7 @@ Checkpoints are versioned JSON with canonical sorted-key SHA-256 checksums, name
 
 `experiment` runs seeds 11/22/33 for 200 updates each, measures validation every 25, selects the lowest validation-loss checkpoint, then evaluates test once per selected model. All three passed the required 10% validation improvement and reproduced `abc abc abc ` after reload. These held-out patterns are intentionally near-duplicates, not realistic generalization evidence. See [acceptance results](Documentation/Acceptance/TASK-012-checkpoints-generation.md).
 
-Checkpoints under `data/` are ignored by Git and need separate backups. No training-run database exists; SQLite stores knowledge documents, not model weights.
+Back up the knowledge database, training registry at `data/training/registry.sqlite` and referenced checkpoint files together. Git ignores local data.
 
 ## Verification
 
@@ -140,7 +142,7 @@ pnpm lint
 pnpm evaluate
 ```
 
-The current suite contains 64 tests, including persistent prompt provenance, read-only database/CLI behavior, profile isolation, refresh/withdrawal and ranking changes during inference, untrusted-source handling, checkpoint corruption/failure handling, exact multi-batch resume, bounded generation, read-only evaluation, dataset validation, optimizer numerics, bounded training, tokenizer round trips, kernel/full-model gradients, causal masking, batch isolation, padding, ingestion, retrieval, and response validation. Gradient checks compare backward results with numerical perturbations.
+The current suite contains 86 tests, including persistent prompt provenance, read-only database/CLI behavior, profile isolation, refresh/withdrawal and ranking changes during inference, untrusted-source handling, checkpoint corruption/failure handling, exact multi-batch resume, bounded generation, read-only evaluation, dataset validation, optimizer numerics, bounded training, tokenizer round trips, kernel/full-model gradients, causal masking, batch isolation, padding, ingestion, retrieval, and response validation. Gradient checks compare backward results with numerical perturbations.
 
 `pnpm evaluate` prints five synthetic request fixtures, their responses, retrieval recall@3/nDCG@3, provenance checks, citation-ID checks, and insufficient-evidence behavior. Citation identity does not establish semantic support. Passing these checks does not demonstrate general application-building ability. The `lint` script currently repeats TypeScript checking rather than running a separate style linter.
 
@@ -164,6 +166,6 @@ The current suite contains 64 tests, including persistent prompt provenance, rea
 
 ## Next milestones
 
-TASK-011 and TASK-012 implement dataset manifests, AdamW, bounded training, checkpoints/resume, generation, and synthetic held-out evaluation. TASK-014 connects SQLite knowledge to source-backed template prompts. TASK-015 proposes knowledge operations and requires approval. See [task register](Documentation/Tasks/README.md) and [technical handover](Documentation/SessionMemory/TECHNICAL-HANDOVER.md) for continuation.
+TASK-001–016 are delivered. The security pilot takes priority over further training and workspace tools. See the [task register](Documentation/Tasks/README.md) and [technical handover](Documentation/SessionMemory/TECHNICAL-HANDOVER.md).
 
 Continuous internet refresh, useful learned application planning, semantic conflict detection, and application-editing tools remain future work. The long-term direction keeps current domain knowledge in the governed knowledge layer rather than attempting to train on the entire internet.

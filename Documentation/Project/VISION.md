@@ -1,5 +1,7 @@
 # Project Vision
 
+Current priority is authorised cybersecurity evidence review, starting with a synthetic offline pilot. See the [approved direction](../../docs/engineering-review/11-head-of-engineering-verdict.md). The earlier coworker vision below remains a long-term option.
+
 ## Why this project exists
 Software builders need an assistant that combines durable engineering reasoning with current, traceable domain knowledge. JC Model is intended to make that capability understandable and controllable: a custom TypeScript Transformer supplies learned reasoning, while a separately operated knowledge layer supplies current evidence at answer time.
 
