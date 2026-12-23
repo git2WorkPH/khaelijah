@@ -1,5 +1,7 @@
 # Remaining roadmap — from websites to learned explanations
 
+The [security roadmap](../../docs/engineering-review/09-engineering-roadmap.md) supersedes the sequence below. [Phase 0](../Tasks/Approved/PHASE-0.md) is verified. Phase 1 awaits approval. The remaining text records prior decisions.
+
 Status: TASK-015–020 explicitly approved for implementation. TASK-015 and TASK-016 are verified; see session memory for Git closeout. Approval does not bypass source rights, laptop-only compute limits, quality gates or workspace-action permissions.
 
 ## Goal and current baseline

@@ -75,9 +75,9 @@ test("transpose gradients", () => gradientCheck([matrix(2, 3)], transpose));
 test("scaling gradients", () => gradientCheck([matrix(2, 3)], (x) => scale(x, 0.31)));
 test("ReLU gradients away from kinks", () => gradientCheck([matrix(2, 3)], relu));
 test("embedding gradients accumulate repeated IDs", () => gradientCheck([matrix(4, 3)], (table) => embedding(table, [2, 0, 2])));
-test("layer norm input, gain and bias gradients", () => gradientCheck([matrix(2, 3), matrix(1, 3), matrix(1, 3)], layerNorm));
+test("layer norm input, gain and bias gradients", () => gradientCheck([matrix(2, 3), matrix(1, 3), matrix(1, 3)], (x, gain, bias) => layerNorm(x, gain, bias)));
 test("softmax gradients with causal mask", () => gradientCheck([matrix(3, 3)], (x) => maskedSoftmax(x, Uint8Array.from([1, 0, 0, 1, 1, 0, 1, 1, 1]))));
-test("unmasked softmax gradients", () => gradientCheck([matrix(2, 3)], maskedSoftmax));
+test("unmasked softmax gradients", () => gradientCheck([matrix(2, 3)], (x) => maskedSoftmax(x)));
 
 test("softmax handles large logits and masks with exactly zero gradients", () => {
   const op = maskedSoftmax(matrix(1, 3, [1000, 1001, 99999]), Uint8Array.from([1, 1, 0]));

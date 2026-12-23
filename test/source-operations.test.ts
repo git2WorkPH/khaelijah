@@ -91,7 +91,7 @@ test("global lease, refresh rate limit, single retry and failure preservation ar
 
 test("network policy rejects private/reserved DNS peers and unreviewed redirects", async () => {
   for (const ip of ["127.0.0.1", "10.0.0.1", "169.254.169.254", "172.16.0.1", "192.168.1.1", "100.64.0.1", "0.0.0.0", "198.18.0.1", "192.0.2.1", "203.0.113.1", "224.0.0.1", "::1", "::ffff:127.0.0.1"]) assert.equal(isPublicIPv4(ip), false, ip);
-  for (const url of ["http://example.org/", "https://user:pass@example.org/", "https://127.1/", "https://2130706433/", "https://0x7f000001/", "https://[::1]/", "https://localhost/", "https://example.org:444/", "https://example.org/#fragment"]) assert.throws(() => canonicalSourceUrl(url), undefined, url);
+  for (const url of ["http://example.org/", "https://user:pass@example.org/", "https://127.1/", "https://2130706433/", "https://0x7f000001/", "https://[::1]/", "https://localhost/", "https://example.org:444/", "https://example.org/#fragment"]) assert.throws(() => canonicalSourceUrl(url), url);
   await assert.rejects(resolvePublicAddress("example.org", async () => ["93.184.216.34", "127.0.0.1"]), /blocked/);
   const address = await resolvePublicAddress("example.org", async () => ["93.184.216.34"]);
   assert.doesNotThrow(() => assertPinnedPeer(address, "::ffff:93.184.216.34")); assert.throws(() => assertPinnedPeer(address, "127.0.0.1"), /differs/);

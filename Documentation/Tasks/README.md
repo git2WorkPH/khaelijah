@@ -1,5 +1,7 @@
 # Tasks
 
+[Phase 0](Approved/PHASE-0.md) is verified. Phase 1 awaits approval. The previous application roadmap below is historical.
+
 ## Task lifecycle
 `PROPOSED -> APPROVED -> IN_PROGRESS -> IMPLEMENTED -> VERIFIED`
 
@@ -54,7 +56,7 @@ Completed records remain in Approved/ to preserve existing references; Completed
 | [TASK-016](Approved/TASK-016-domain-dataset-evaluation.md) | VERIFIED | Reviewed snapshots, supervised recorded jobs and frozen architecture benchmark |
 | [TASK-017](Approved/TASK-017-learned-grounded-inference.md) | APPROVED | Integrate learned generation behind the RAG boundary |
 | [TASK-018](Approved/TASK-018-application-agent-safety.md) | APPROVED | Design and gate application-building workspace actions |
-| [TASK-019](Approved/TASK-019-model-capability.md) | APPROVED / next | Measure application-architecture explanation capability; no quality claim yet |
+| [TASK-019](Approved/TASK-019-model-capability.md) | PAUSED | Research branch retained after unsuccessful development evaluation |
 | [TASK-020](Approved/TASK-020-checkpoint-promotion.md) | APPROVED | Evaluate/review/promote checkpoints with rollback |
 
 Implementation order is **015 → 016 → 019 → 020 → 017 → 018**, not numeric order. Read the [remaining roadmap](../Project/ROADMAP.md) for goals, expected results, quality gates and owner decisions. Owner explicitly approved all six tasks; TASK-015 and TASK-016 are implemented.

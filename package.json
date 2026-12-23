@@ -2,11 +2,13 @@
   "name": "jc-model",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.21.0",
   "type": "module",
   "engines": {
     "node": ">=22.16"
   },
   "scripts": {
+    "baseline:review": "node dist/app/baseline-review.js",
     "jobs": "pnpm run build && node dist/app/jobs.js",
     "sources": "pnpm run build && node dist/app/sources.js",
     "knowledge:ask": "pnpm run build && node dist/app/ask.js",
@@ -19,7 +21,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "pnpm run build && node --experimental-strip-types --test test/*.test.ts"
+    "test": "pnpm run build && tsc -p tsconfig.test.json && node --test .test-dist/*.test.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",
