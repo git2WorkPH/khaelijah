@@ -144,6 +144,49 @@ for (const change of ["DELETE FROM events","UPDATE events SET detail='{}'","UPDA
 function finding(ruleId="JC-1", build:string|null="Red", component:string|null="ui", backport=false) {
   return {ruleId,level:"warning",message:{text:"Synthetic observation"},properties:{component,build,backport}};
 }
+
+test("manifest transitions are scoped, transactional and reproducible until withdrawal",t=>{
+  const f=review(t);
+  f.allow.push("activate","rollback","impact");
+  f.ingest(1,report(finding()));
+  const first=f.run("draft");
+  f.write("B.grant.json",JSON.stringify({...grant,case:"B",allow:f.allow}));
+  f.write("B.json",report(finding()).replace('"case":"A"','"case":"B"'));
+  const other=(action:string)=>execute(f.root,[action,"B","1"]);
+  other("import");
+  const otherDraft=other("draft");
+  const activate=()=>execute(f.root,["activate","A","1","manual-2"]);
+  const rollback=()=>execute(f.root,["rollback","A","1","manual-1"]);
+  assert.throws(rollback);
+  assert.throws(()=>execute(f.root,["activate","A","1","unregistered"]));
+  f.sql("CREATE TRIGGER fail_pointer BEFORE INSERT ON events BEGIN SELECT RAISE(ABORT,'fault'); END");
+  assert.throws(activate);
+  f.sql("DROP TRIGGER fail_pointer");
+  assert.equal(f.run("draft"),first);
+  activate();
+  const candidate=JSON.parse(f.run("draft"));
+  assert.equal(other("draft"),otherDraft);
+  assert.equal(candidate.report.reviewQueue.length,1);
+  assert.equal(candidate.report.manifest.training,false);
+  assert.notEqual(candidate.digest,JSON.parse(first).digest);
+  assert.throws(()=>execute(f.root,["approve","A","1",JSON.parse(first).digest]));
+  rollback();
+  assert.equal(f.run("draft"),first);
+  activate();
+  assert.equal(f.cli("public-fixture","revoke-catalog-v1").status,0);
+  assert.throws(rollback);
+  assert.throws(()=>f.run("draft"));
+  assert.throws(()=>execute(f.root,["approve","A","1",candidate.digest]));
+  const impact=JSON.parse(f.run("impact"));
+  assert.equal(impact.eligible,false);
+  assert.equal(impact.active,"manual-2");
+  assert.deepEqual(impact.reports.map((r:{release:string})=>r.release),["manual-1","manual-2"]);
+  assert.equal(impact.releases.length,2);
+  assert.throws(()=>other("draft"));
+  const otherImpact=JSON.parse(other("impact"));
+  assert.equal(otherImpact.reports.length,1);
+  assert.equal(otherImpact.reports[0].digest,JSON.parse(otherDraft).digest);
+});
 function report(...results:ReturnType<typeof finding>[]) {
   return JSON.stringify({version:"2.1.0",runs:[{tool:{driver:{name:"Fixture"}},properties:{case:"A"},results}]});
 }

@@ -2,12 +2,24 @@ import { createHmac, randomBytes, createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { artifact, createPrivate, directory, privateFile, readBounded, reference } from "./files.js";
+import { artifact, createPrivate, directory, privateFile, readBounded, reference, requireCatalog } from "./files.js";
 import { authorize, Denied, isAction, isCase } from "./scope.js";
-import { requireCatalog } from "./files.js";
 import { catalog, render } from "./review.js";
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+
+// Closed set of project-authored synthetic releases. No external manifests.
+function manifest(version:string) {
+  if (version!=="manual-1" && version!=="manual-2") throw new Denied("invalid");
+  return {version,source:"catalog-v1",sourceDigest:"8dbfb678c6c48b8cf80b8934fff32f32bf488579d365115f4464182130da8eda",rights:"synthetic-review",
+    ruleVersion:1,renderer:2,prompt:null,model:null,training:false,automation:false,
+    queue:version==="manual-1" ? "exceptions" : "all"};
+}
+
+function requireEligible(root:string, release:string) {
+  if (manifest(release).sourceDigest!==hash(catalog)) throw new Denied("revision");
+  requireCatalog(root);
+}
 
 // Attached rollback-journal databases commit together on one local filesystem.
 function connect(root: string) {
@@ -45,11 +57,20 @@ function ledger(db: DatabaseSync, root: string) {
   let seq = 0, prior = "";
   const recorded = new Map<string, string>();
   const approvals = new Map<string,string>();
+  const active = new Map<string,string>();
+  const reports = new Map<string,{id:string,revision:number,release:string,digest:string}>();
   for (const row of db.prepare("SELECT * FROM events ORDER BY seq").iterate()) {
     if (row.seq !== ++seq || typeof row.detail !== "string" || row.mac !== sign(seq, prior, row.detail))
       throw new Denied("unavailable");
     prior = row.mac;
     const event = JSON.parse(row.detail);
+    if (event.result==="allowed" && ["activate","rollback"].includes(event.action)) {
+      active.set(event.id,event.release);
+      approvals.delete(event.id);
+    }
+    if (event.result==="allowed" && ["draft","approve"].includes(event.action))
+      reports.set(event.digest,{revision:event.revision,release:event.release ?? "legacy",digest:event.digest,
+        id:event.id});
     if (event.action === "approve" && event.result === "allowed") approvals.set(event.id,event.digest);
     if (["draft","approve","import"].includes(event.action) && event.result!=="allowed") approvals.delete(event.id);
     if (event.action === "import" && event.result === "allowed")
@@ -70,23 +91,25 @@ function ledger(db: DatabaseSync, root: string) {
     if (db.prepare("UPDATE audit.head SET seq=?,mac=? WHERE singleton=1").run(seq + 1, mac).changes !== 1)
       throw new Denied("unavailable");
   };
-  return {append, approvals};
+  return {append, approvals, active, reports};
 }
 
 export function execute(root: string, args: readonly string[], now = Date.now) {
   directory(root);
   using db = connect(root);
   db.exec("BEGIN IMMEDIATE");
-  const {append, approvals} = ledger(db, root);
+  const {append, approvals, active, reports} = ledger(db, root);
   const [action, id, version] = args;
   const revision = Number(version);
   const base = { actor: "local-owner", action: isAction(action) ? action : "invalid",
     id: isCase(id) ? id : "invalid", revision: Number.isSafeInteger(revision) ? revision : 0,
     at: Date.now(), parser: 1 };
   let policy = "", destination = "", output = "", digest = "";
+  let release = active.get(id ?? "") ?? "manual-1";
+  const publicRoot = join(root,"..",".jc-public");
   db.exec("SAVEPOINT operation");
   try {
-    if (args.length !== (action==="approve" ? 4 : 3) || !isAction(action) || !isCase(id) || String(revision) !== version)
+    if (args.length !== (["approve","activate","rollback"].includes(action ?? "") ? 4 : 3) || !isAction(action) || !isCase(id) || String(revision) !== version)
       throw new Denied("invalid");
     const check = () => {
       const instant = now();
@@ -97,6 +120,10 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
       if (policy && policy !== current) throw new Denied("revision");
       policy = current;
       authorize(grant, id, action, revision, instant);
+      if (action==="impact" || action==="activate" || action==="rollback") {
+        authorize(grant,id,"read",revision,instant);
+        authorize(grant,id,"reference",revision,instant);
+      }
       if (action==="draft" || action==="approve") {
         authorize(grant,id,"read",revision,instant);
         authorize(grant,id,"reference",revision,instant);
@@ -107,7 +134,20 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
     const latest = db.prepare("SELECT * FROM evidence WHERE id=? ORDER BY revision DESC LIMIT 1").get(id);
     if (latest && (Number(latest.revision) > revision || (latest.revision === revision && latest.policy !== policy)))
       throw new Denied("revision");
-    if (action === "reference") {
+    if (action==="impact") {
+      let eligible=true;
+      try { requireEligible(publicRoot,release); } catch { eligible=false; }
+      output=JSON.stringify({source:"catalog-v1",eligible,active:release,
+        releases:["manual-1","manual-2"].map(manifest),
+        reports:[...reports.values()].filter(r=>r.id===id)});
+    } else if (action==="activate" || action==="rollback") {
+      const target=manifest(args[3]!);
+      if (target.version===release || (action==="rollback")!==(target.version==="manual-1"))
+        throw new Denied("revision");
+      requireEligible(publicRoot,target.version);
+      release=target.version;
+      output=JSON.stringify(target);
+    } else if (action === "reference") {
       output = reference(join(root, "..", ".jc-public"));
     } else if (action === "import") {
       const raw = artifact(root, id, true);
@@ -118,13 +158,23 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
       if (latest?.revision!==revision || !String(latest.payload).startsWith('{"version":'))
         throw new Denied("revision");
       const verify = () => {
-        requireCatalog(join(root,"..",".jc-public"));
+        requireEligible(publicRoot,release);
         if (artifact(root,id)!==latest.payload) throw new Denied("revision");
       };
       verify();
       const history = db.prepare("SELECT revision,digest,payload FROM evidence WHERE id=? ORDER BY revision")
         .all(id).map(row=>({revision:Number(row.revision),digest:String(row.digest),payload:String(row.payload)}));
-      const draft = render(id, history);
+      const pinned=manifest(release);
+      const report=JSON.parse(render(id, history));
+      if (report.ruleVersion!==pinned.ruleVersion || report.renderer!==pinned.renderer ||
+        report.source!==pinned.source) throw new Denied("revision");
+      if (pinned.queue==="all") {
+        const queued=new Set(report.reviewQueue.map((item:{observation:string})=>item.observation));
+        for (const row of report.observations)
+          if (!queued.has(row.observation))
+            report.reviewQueue.push({observation:row.observation,reasons:["manual review"]});
+      }
+      const draft = JSON.stringify({...report,manifest:pinned});
       digest = hash(JSON.stringify([policy,catalog,draft]));
       if (action==="approve" && args[3]!==digest) throw new Denied("revision");
       output = action==="approve" ? "approved" :
@@ -140,13 +190,15 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
     }
     digest ||= hash(output);
     check();
+    if (action==="activate" || action==="rollback" || action==="draft" || action==="approve")
+      requireEligible(publicRoot,release);
   } catch (error) {
     db.exec("ROLLBACK TO operation");
     append(JSON.stringify({ ...base, policy, result: error instanceof Denied ? error.reason : "unavailable" }));
     db.exec("COMMIT");
     throw new Denied("unavailable");
   }
-  append(JSON.stringify({ ...base, policy, digest, result: "allowed" }));
+  append(JSON.stringify({ ...base, policy, digest, release, result: "allowed" }));
   db.exec("COMMIT");
   if (destination) {
     createPrivate(destination, output);
