@@ -1,0 +1,3 @@
+# Phase 3 — claim validation and shadow evaluation
+
+COMMITTED c4d00bf from master 1b95e12 on task/phase-3-claim-validation. Owner approved B10 and B11 in the [backlog](../../../docs/engineering-review/10-engineering-backlog.md). B10 and the B11 manual-mode tooling passed verification. See src/security/review.ts, src/{app,evaluation}/shadow.ts and test/phase-three.test.ts. Node 22.16.0 and 26.1.0 passed pnpm typecheck, pnpm lint and pnpm test (105/105 each). Ran pnpm shadow and pnpm shadow blind. Independent adjudication and matched timings remain outstanding. See [acceptance](../../Acceptance/PHASE-3.md).

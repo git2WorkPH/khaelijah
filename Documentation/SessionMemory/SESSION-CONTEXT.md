@@ -2,6 +2,8 @@
 
 ## Current milestone
 
+Phase 3 manual-mode code c4d00bf on task/phase-3-claim-validation passed 105 tests on both runtimes. [B11 human measurements](../Acceptance/PHASE-3.md) are outstanding. Keep automation disabled. Prior milestones below are historical.
+
 Phase 2 B07–B09 VERIFIED at 5e2d0aa on task/phase-2-offline-reports. Both runtimes passed 100 tests. [Walkthrough](../Acceptance/PHASE-2.md). Next seek Phase 3 approval before B10. Earlier milestones below are historical.
 
 Phase 1 B03–B06 VERIFIED. Read the [exercise and limits](../Acceptance/PHASE-1.md). Next decision is Phase 2 starting with B07. Timing remains deferred and TASK-019 paused and sealed.

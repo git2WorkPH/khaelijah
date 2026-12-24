@@ -1,5 +1,7 @@
 # JC Model
 
+The [Phase 3 walkthrough](Documentation/Acceptance/PHASE-3.md) explains claim validation, the review queue and the synthetic shadow evaluation. Review remains manual. After building, run `pnpm shadow blind` for the exercise.
+
 The [Phase 2 walkthrough](Documentation/Acceptance/PHASE-2.md) shows how to import synthetic SARIF findings, compare a pinned advisory and review a draft with evidence links and retest history.
 
 Start with the [Phase 1 offline synthetic walkthrough](Documentation/Acceptance/PHASE-1.md) to grant access, import a fictional build, compare it with a local reference and export the evidence. For the [Phase 0 manual exercise](Documentation/Acceptance/PHASE-0.md), run `pnpm baseline:review` after building. The pilot has no live target access or real report intake. The earlier experiments below remain separate.
