@@ -1,5 +1,7 @@
 # JC Model
 
+The [Phase 4 walkthrough](Documentation/Acceptance/PHASE-4.md) covers manual release changes, rollback and catalog withdrawal. After building, run `pnpm research:profile` for an isolated synthetic replay and token comparison.
+
 The [Phase 3 walkthrough](Documentation/Acceptance/PHASE-3.md) explains claim validation, the review queue and the synthetic shadow evaluation. Review remains manual. After building, run `pnpm shadow blind` for the exercise.
 
 The [Phase 2 walkthrough](Documentation/Acceptance/PHASE-2.md) shows how to import synthetic SARIF findings, compare a pinned advisory and review a draft with evidence links and retest history.

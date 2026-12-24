@@ -75,11 +75,15 @@ function legacy(raw: string, id: CaseId) {
 // A case read has no updater, URL, free-text search or network fallback.
 const registered = '{"source":"fixture-v1","requiredBuild":"Green"}';
 export function publish(root: string, source: string) {
+  if (source === "revoke-catalog-v1")
+    return createPrivate(join(directory(root),"catalog-v1.revoked"),"withdrawn");
   if (source === "catalog-v1") return createPrivate(join(directory(root), "catalog-v1.json"), catalog);
   if (source !== "fixture-v1") throw new Denied("invalid");
   createPrivate(join(directory(root), "fixture-v1.json"), registered);
 }
 export function requireCatalog(root:string) {
+  if (lstatSync(join(directory(root),"catalog-v1.revoked"),{throwIfNoEntry:false}))
+    throw new Denied("revoked");
   if (readBounded(join(directory(root),"catalog-v1.json"),4096)!==catalog) throw new Denied("invalid");
 }
 export function reference(root: string) {

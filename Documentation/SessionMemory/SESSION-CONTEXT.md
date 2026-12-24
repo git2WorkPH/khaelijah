@@ -2,6 +2,8 @@
 
 ## Current milestone
 
+Phase 4 manual release controls and fixture research verified at 03276cb on task/phase-4-release-research. Both runtimes passed 108 tests. Read [Phase 4](../Acceptance/PHASE-4.md). Keep automation off pending independent B11 evidence. Prior milestones below are historical.
+
 Phase 3 manual-mode code c4d00bf on task/phase-3-claim-validation passed 105 tests on both runtimes. [B11 human measurements](../Acceptance/PHASE-3.md) are outstanding. Keep automation disabled. Prior milestones below are historical.
 
 Phase 2 B07–B09 VERIFIED at 5e2d0aa on task/phase-2-offline-reports. Both runtimes passed 100 tests. [Walkthrough](../Acceptance/PHASE-2.md). Next seek Phase 3 approval before B10. Earlier milestones below are historical.

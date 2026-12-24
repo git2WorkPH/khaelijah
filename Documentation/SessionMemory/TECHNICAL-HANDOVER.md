@@ -2,6 +2,8 @@
 
 ## Start here
 
+Read [Phase 4](../Acceptance/PHASE-4.md), then the [backlog](../../docs/engineering-review/10-engineering-backlog.md). B12 and isolated B13 verified at 03276cb. Preserve withdrawal state and manual mode. B11 measurements remain open. Next seek approval for Phase 5 starting with B14. Earlier next steps below are historical.
+
 Read [Phase 3](../Acceptance/PHASE-3.md), then [validation gates](../../docs/engineering-review/05-automated-validation-strategy.md) and test/phase-three.test.ts. Manual-mode code c4d00bf verified. Next collect independent blinded labels and paired times. Keep automation off. Phase 4 requires separate approval. Earlier next steps below are historical.
 
 Read [Phase 2](../Acceptance/PHASE-2.md) then the [backlog](../../docs/engineering-review/10-engineering-backlog.md) and test/security-foundations.test.ts. B07–B09 verified at 5e2d0aa. Keep synthetic-only limits. Phase 3 B10 is pending approval. Earlier next actions below are historical.

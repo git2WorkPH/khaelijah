@@ -100,7 +100,20 @@ export class TrainingRegistry implements Disposable {
   }
   run(id: string): Run { const row = this.db.prepare("SELECT record FROM runs WHERE id=?").get(id); if (!row) throw new Error("Unknown run."); return JSON.parse(String(row.record)) as Run; }
   list(): Run[] { return this.db.prepare("SELECT record FROM runs ORDER BY rowid").all().map((r) => JSON.parse(String(r.record)) as Run); }
-  private save(r: Run): void { this.db.prepare("UPDATE runs SET status=?,record=? WHERE id=?").run(r.status, canonicalJson(r), r.id); }
+  private save(r: Run): void {
+    this.db.prepare("UPDATE runs SET status=?,record=? WHERE id=?").run(r.status, canonicalJson(r), r.id);
+    if (r.kind==="test" && r.endedAt!==null) {
+      const status=r.status==="completed" ? "recorded" : "incomplete";
+      const result=canonicalJson({...r.result,incomplete:status!=="recorded"});
+      // Preserve an old, prematurely recorded result for review after interruption.
+      if (r.reason==="interrupted_process")
+        this.db.prepare("UPDATE final_tests SET status='incomplete' WHERE run_id=? AND status='recorded'").run(r.id);
+      const update=this.db.prepare("UPDATE final_tests SET status=?, result=? WHERE run_id=? AND status='reserved'");
+      if (!update.run(status,result,r.id).changes &&
+          !this.db.prepare("SELECT 1 FROM final_tests WHERE run_id=? AND status=?").get(r.id,status))
+        throw new Error("Inconsistent test reservation.");
+    }
+  }
   private event(id: string, detail: unknown): void { this.db.prepare("INSERT INTO run_events(run_id,at,detail) VALUES(?,?,?)").run(id, Date.now(), canonicalJson(detail)); }
   events(id: string) { return this.db.prepare("SELECT at,detail FROM run_events WHERE run_id=? ORDER BY id").all(); }
   claim(id: string, startedAt: number): Run {
@@ -124,6 +137,12 @@ export class TrainingRegistry implements Disposable {
     } return recovered; });
   }
   auditRights(): Run[] { return this.tx(() => { for (const r of this.list()) { r.needsReview = eligibility(this.snapshot(r.snapshot).value); this.save(r); } return this.list(); }); }
-  finishTest(id: string, result: unknown): void { this.db.prepare("UPDATE final_tests SET status='recorded',result=? WHERE run_id=? AND status='reserved'").run(canonicalJson(result), id); }
+  finishTest(id: string, result: unknown): void {
+    if (!result || typeof result!=="object" || Array.isArray(result)) throw new Error("Invalid test result.");
+    const details=result as Record<string,unknown>;
+    if (this.run(id).kind!=="test" || typeof details.incomplete!=="boolean" ||
+        (!details.incomplete && !Number.isFinite(details.testNll))) throw new Error("Invalid test completion.");
+    this.finish(id,details.incomplete ? "failed" : "completed",details.incomplete ? "incomplete" : "max_steps",details);
+  }
   testStatus() { return this.db.prepare("SELECT * FROM final_tests").all(); }
 }

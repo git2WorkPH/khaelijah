@@ -68,8 +68,12 @@ export async function startRun(registry: TrainingRegistry, id: string, hooks: Su
       } else if (m.type === "result") result = m.result ?? null;
       else if (m.type === "error") stop(`worker_error: ${m.message}`);
     });
+    let lastTick=performance.now(), maxPollDelayMs=0;
     interval = setInterval(() => {
       if (monitoring || exited) return;
+      const tick=performance.now();
+      maxPollDelayMs=Math.max(maxPollDelayMs,tick-lastTick-(hooks.pollMs ?? 500));
+      lastTick=tick;
       monitoring = true;
       void (async () => {
         if (registry.run(id).cancelRequested) stop("cancelled");
@@ -92,9 +96,12 @@ export async function startRun(registry: TrainingRegistry, id: string, hooks: Su
     if (reportedPeak >= config.maxRssBytes) reason ??= "memory_limit";
     if (!reason && (exit.code !== 0 || !result || (result as Record<string, unknown>).stopReason !== "max_steps")) reason = String((result as Record<string, unknown> | null)?.stopReason ?? `worker_exit_${exit.code}_${exit.signal}`);
     if (!reason && (run.kind === "train" ? (Number((result as Record<string, unknown> | null)?.completedSteps) !== config.steps || publishedStep !== startingStep + config.steps) : publishedStep !== startingStep)) reason = "incomplete_checkpoint_step";
+    if (!reason && run.kind==="test" && !Number.isFinite((result as Record<string,unknown>|null)?.testNll))
+      reason="missing_test_metric";
     if (!reason) registry.assertEligible(run.snapshot);
     const details: Record<string, unknown> = { ...(result ?? {}), elapsedMilliseconds: Date.now() - startedAt, peakObservedWorkerRss: peakRss, observations, lastObservation, estimatedArtifactBytes: estimatedBytes, checkpointBytes: latest.checkpoint ? statSync(latest.checkpoint.path).size : 0, supervisorReason: reason };
-    if (run.kind === "test") registry.finishTest(id, { ...details, incomplete: reason !== null });
+    details.maxPollDelayMs=maxPollDelayMs;
+    if (run.kind==="test") details.incomplete=reason!==null;
     return registry.finish(id, reason ? (reason === "cancelled" ? "cancelled" : "failed") : "completed", reason ?? "max_steps", details);
   } catch (error) {
     if (child && !exited) {
