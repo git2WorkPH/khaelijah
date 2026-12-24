@@ -8,6 +8,7 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "shadow": "node --permission --allow-fs-read=dist dist/app/shadow.js",
     "cases": "node --permission --allow-fs-read=dist --allow-fs-read=.jc-cases '--allow-fs-read=.jc-cases/*' --allow-fs-write=.jc-cases '--allow-fs-write=.jc-cases/*' --allow-fs-read=.jc-public dist/app/cases.js",
     "public:fixture": "node --permission --allow-fs-read=dist --allow-fs-read=.jc-public '--allow-fs-read=.jc-public/*' --allow-fs-write=.jc-public '--allow-fs-write=.jc-public/*' dist/app/public-fixture.js",
     "baseline:review": "node dist/app/baseline-review.js",
