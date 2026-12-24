@@ -2,6 +2,8 @@
 
 ## Start here
 
+Read [Phase 3](../Acceptance/PHASE-3.md), then [validation gates](../../docs/engineering-review/05-automated-validation-strategy.md) and test/phase-three.test.ts. Manual-mode code c4d00bf verified. Next collect independent blinded labels and paired times. Keep automation off. Phase 4 requires separate approval. Earlier next steps below are historical.
+
 Read [Phase 2](../Acceptance/PHASE-2.md) then the [backlog](../../docs/engineering-review/10-engineering-backlog.md) and test/security-foundations.test.ts. B07–B09 verified at 5e2d0aa. Keep synthetic-only limits. Phase 3 B10 is pending approval. Earlier next actions below are historical.
 
 Read [Phase 1](../Acceptance/PHASE-1.md), then the [backlog](../../docs/engineering-review/10-engineering-backlog.md) and test/security-foundations.test.ts. Seek approval before Phase 2 B07. Timing remains deferred. The AI adjudication exception applies only to synthetic-v1. Earlier next actions below are historical.
