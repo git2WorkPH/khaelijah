@@ -1,4 +1,4 @@
-export const actions = ["import", "read", "reference", "export", "draft", "approve", "impact", "activate", "rollback"] as const;
+export const actions = ["import", "read", "reference", "export", "draft", "approve", "impact", "activate", "rollback", "backup"] as const;
 export type Action = typeof actions[number];
 export type CaseId = "A" | "B";
 

@@ -8,6 +8,8 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "ci:local": "node --experimental-strip-types scripts/ci.ts",
+    "recovery": "node --permission --allow-fs-read=dist --allow-fs-read=.jc-cases --allow-fs-write=.jc-cases --allow-fs-read=.jc-public --allow-fs-read=.jc-recovery '--allow-fs-read=.jc-recovery/*' --allow-fs-write=.jc-recovery '--allow-fs-write=.jc-recovery/*' dist/app/recovery.js",
     "research:profile": "node --permission --allow-fs-read=dist dist/app/research.js",
     "shadow": "node --permission --allow-fs-read=dist dist/app/shadow.js",
     "cases": "node --permission --allow-fs-read=dist --allow-fs-read=.jc-cases '--allow-fs-read=.jc-cases/*' --allow-fs-write=.jc-cases '--allow-fs-write=.jc-cases/*' --allow-fs-read=.jc-public dist/app/cases.js",
