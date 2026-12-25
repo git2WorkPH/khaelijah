@@ -2,6 +2,8 @@
 
 ## Current milestone
 
+Phase 5 synthetic operations tooling 9a793e5 on task/phase-5-operations passed 116 tests on two runtimes. Owner deferred target approval and kept release blocked. Read [operations evidence](../Acceptance/PHASE-5.md). Earlier milestones are historical.
+
 Phase 4 manual release controls and fixture research verified at 03276cb on task/phase-4-release-research. Both runtimes passed 108 tests. Read [Phase 4](../Acceptance/PHASE-4.md). Keep automation off pending independent B11 evidence. Prior milestones below are historical.
 
 Phase 3 manual-mode code c4d00bf on task/phase-3-claim-validation passed 105 tests on both runtimes. [B11 human measurements](../Acceptance/PHASE-3.md) are outstanding. Keep automation disabled. Prior milestones below are historical.
