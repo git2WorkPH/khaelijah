@@ -1,40 +1,93 @@
 # JC Model
 
-Use the [Phase 5 operations runbook](Documentation/Acceptance/PHASE-5.md) for the synthetic restore drill and `pnpm ci:local`. Production release remains blocked pending independent review. Recovery and load measurements have no approved targets.
+JC Model is a local TypeScript project with two goals. **Today you can review fictional software findings and trace each decision back to evidence.** The longer-term goal is an AI coworker that can research a question, explain its sources, and write and test code with you.
 
-The [Phase 4 walkthrough](Documentation/Acceptance/PHASE-4.md) covers manual release changes, rollback and catalog withdrawal. After building, run `pnpm research:profile` for an isolated synthetic replay and token comparison.
+The recent work focused on the **offline security review pilot**. It uses rules and human review. The earlier **AI experiments** let you search documents, ask for citations and train a small Transformer. They run separately. The model does not make the pilot's decisions or edit your repository.
 
-The [Phase 3 walkthrough](Documentation/Acceptance/PHASE-3.md) explains claim validation, the review queue and the synthetic shadow evaluation. Review remains manual. After building, run `pnpm shadow blind` for the exercise.
+## Start here
 
-The [Phase 2 walkthrough](Documentation/Acceptance/PHASE-2.md) shows how to import synthetic SARIF findings, compare a pinned advisory and review a draft with evidence links and retest history.
+| What you want to do | Where to start | What you get |
+| --- | --- | --- |
+| Try a prompt with no setup beyond installed dependencies | [Quick start](#quick-start) | A JSON plan with quotations from local examples |
+| Understand the last six phases | [Follow one finding](#follow-one-finding) | A draft with evidence, uncertainty and a review queue |
+| Ask about an approved web page | [Internet knowledge](#persistent-internet-knowledge) | Search results and a response with quotations |
+| Understand what the model learned | [Training](#how-the-trainable-model-works) | A small decoder, saved weights and experimental text generation |
+| Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
+| See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
-Start with the [Phase 1 offline synthetic walkthrough](Documentation/Acceptance/PHASE-1.md) to grant access, import a fictional build, compare it with a local reference and export the evidence. For the [Phase 0 manual exercise](Documentation/Acceptance/PHASE-0.md), run `pnpm baseline:review` after building. The pilot has no live target access or real report intake. The earlier experiments below remain separate.
-
-JC Model is a TypeScript-only experiment in building a custom language model, a separately updated knowledge layer, and an application-building assistant.
-
-The central idea is to keep **learned model capabilities** separate from **current information**. Training changes model weights. Updating the knowledge layer changes the evidence available at answer time, without retraining the model.
-
-Three separate paths exist today: a local retrieval/template-planning demonstration, a trainable decoder with checkpoint/resume and bounded text generation, and persistent internet-document retrieval. The decoder has learned a synthetic repeating pattern; it is not yet connected to either retrieval path or useful for general application-building.
+**Use synthetic examples only.** This is a command-line prototype. There is no chat server, live security scanner or production release. Keep real reports, credentials, personal information and medical records out of prompts, files and examples. Commands and output can appear in shell history or logs.
 
 ## Quick start
 
-Reference tools are Node 26.1.0 and pnpm 12.21.0. The build, test suite and demo CLI also passed on the declared minimum Node 22.16.0. The internet knowledge commands require the built-in `node:sqlite` API. Run commands from the repository root.
+Run from the repository root on your laptop. Use Node.js 26.1.0 and pnpm 12.21.0. Node 22.16.0 is the tested minimum. Check with `node -v` and `pnpm -v`. For a fresh checkout, install the locked dependencies once with `pnpm install --frozen-lockfile`. Installation may need network access. The examples below run locally without a paid service, model download or API key.
+
+### 1. Ask a question offline
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm test
 pnpm demo "Plan request input validation for a TypeScript API"
+```
+
+Look at `plan.citations`. One passage says to validate input at the HTTP boundary and return consistent errors. You may also see a less relevant passage about observability because the search matches words. The `grounded` status means the citations passed structural checks. Read the quotations before trusting the recommendation.
+
+### 2. See what happens when evidence is missing
+
+```sh
+pnpm demo "Recommend an authentication approach for an undocumented protocol"
 pnpm evaluate
+```
+
+The first request should return `insufficient_evidence`. The second command runs five planning examples. These commands build the code automatically. If you only want to explore the AI prototype, continue with [how the demo works](#how-the-current-demo-works).
+
+## Follow one finding
+
+Imagine a fictional application whose interface reports build **Red**. A local advisory says the required build is **Green**. The pilot helps a reviewer answer three questions. What did the application report? What does the advisory require? Is there enough evidence to compare them?
+
+1. **Prepare a disposable workspace.** Follow [Phase 2, Try one case](Documentation/Acceptance/PHASE-2.md#try-one-case). Its copyable example builds the CLI, initializes storage, publishes the synthetic catalog and creates a ten-minute grant plus a small SARIF file. SARIF is a format for tool findings. Only the exact fictional subset in that guide is accepted. No scanner runs.
+2. **Import and inspect.** The example ends with `pnpm cases import A 1` and `pnpm cases draft A 1`. Here `A` is the case and `1` is its revision. Import records the evidence. Draft compares it with the advisory. Use `pnpm cases read A 1` to inspect the original.
+3. **Read the result.** In `report.observations[0]`, compare `facts.properties.build` with `advisory.requiredBuild`. The expected assessment is `build differs, review required`. The scanner's warning and the advisory's moderate severity come from different sources. Neither proves that a vulnerability exists.
+4. **Check the reasoning.** Follow `spans` to the input result and `advisory.span` to the catalog entry. Read `claims` for the local fact, public fact, comparison and recommendation. Missing versions, conflicting evidence or a possible backport can leave the comparison unresolved. Check `report.reviewQueue` for items requiring attention. An empty queue does not close the case.
+5. **Decide and retest.** Only after review, use `pnpm cases approve A 1 DIGEST`, replacing `DIGEST` with the value from your draft. Approval records an acknowledgement of that exact draft. The case stays open. For a correction, provision a higher revision and import again. A matching observation links back through `retestOf`.
+
+**Stop there for the first run.** The numbered phases describe how the project was built. You do not need to run them in sequence. For another exercise, use its own fresh disposable workspace. The grant is bound to the imported revision, so editing it in place can invalidate access.
+
+### What each phase added
+
+| Phase | Function | When to use it |
+| --- | --- | --- |
+| [0 · Manual baseline](Documentation/Acceptance/PHASE-0.md) | Seven fictional decisions | Run `pnpm baseline:review` after building to try the original exercise |
+| [1 · Access and storage](Documentation/Acceptance/PHASE-1.md) | Case permissions, private evidence and tamper checks | Learn how a grant works or export the original evidence |
+| [2 · Finding review](Documentation/Acceptance/PHASE-2.md) | Import, advisory comparison and retest history | Run the Red and Green example above |
+| [3 · Claim checks](Documentation/Acceptance/PHASE-3.md) | Evidence checks, reviewer queue and comparison with human judgments | Run `pnpm shadow blind` before seeing the proposed decisions |
+| [4 · Release controls](Documentation/Acceptance/PHASE-4.md) | Switch manual review policies, roll back and trace withdrawals | Rehearse a policy change. Catalog withdrawal affects every case in the workspace |
+| [5 · Operations](Documentation/Acceptance/PHASE-5.md) | Isolated restore, local CI and alerts | Rehearse recovery with a backup grant or run `pnpm ci:local` |
+
+## How the pieces fit together
+
+The word **knowledge** describes several different things here. Follow where the information goes to understand what changes after a command.
+
+| Path | Input and processing | What persists |
+| --- | --- | --- |
+| `demo` | Local Markdown → word matching → template with citations | Nothing between runs |
+| `knowledge:ingest` → `knowledge:ask` | Reviewed web page → searchable passages → quoted evidence | Versions, passages and source records in `data/knowledge.sqlite` |
+| `model` or `jobs` | Approved examples → training updates → generated text | Model weights in checkpoint files. Supervised job metadata in `data/training/registry.sqlite` |
+| `cases` | Synthetic finding + pinned catalog → rule checks → human review | Private inputs, SQLite evidence and audit records in `.jc-cases/`. Public fixtures in `.jc-public/` |
+| `recovery` | Authorized pilot snapshot → isolated copy → report replay | Private copies in `.jc-recovery/`. Separate AI databases and checkpoints are outside this drill |
+
+**Retrieval** looks up passages at question time. **Training** changes model weights. **Retrieval-augmented generation (RAG)** supplies retrieved evidence to a response generator. Here the response generator uses a template. Ingesting a page lets the knowledge command find it. It does not teach the Transformer, update the security catalog or change what `demo` searches.
+
+Git ignores the local data directories. A Git push saves the code and tracked documentation. It does not back up your cases, web database or trained checkpoints.
+
+## Persistent internet knowledge
+
+This optional example uses the network for the first command. It fetches one registered page and writes local data. The next two commands read the stored passages. You can skip this section for the offline pilot.
+
+```sh
 pnpm knowledge:ingest sqlite-appropriate-uses
 pnpm knowledge:search "when should I use SQLite for local storage"
 pnpm knowledge:ask "When should I use SQLite for local application storage?"
 ```
 
-`demo`, `evaluate`, and `test` build the TypeScript source before running. The demo prints JSON; there is no chat UI or running server. No model download or API key is required.
-
-The knowledge commands use `data/knowledge.sqlite` by default. Set `JC_KNOWLEDGE_DB` to choose another database file.
-
-## Persistent internet knowledge
+Use `search` to see the passages and `ask` to see how they are assembled into a response. Look for `modelUsed: false`. A new page needs review before ingestion. Refresh is manual. An arbitrary URL or GitHub repository cannot be passed to `ask` for automatic learning.
 
 TASK-015 adds reviewed single-page onboarding to TASK-013's persistent ingestion. SQLite's “Appropriate Uses For SQLite” remains the initial approved source. New eligible technology HTML URLs can be submitted, reviewed, previewed and committed without editing source code. Follow the [source operations guide](Documentation/Knowledge/SOURCE-OPERATIONS.md) for JSON examples, rights review, commands and recovery. Public access alone is not reuse permission.
 
@@ -97,6 +150,8 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+For a short, offline look at the model without training, run `pnpm build` then `pnpm research:profile`. It checks batch order and compares eight generated tokens with a reference calculation on synthetic examples. Matching tokens means the two calculations agree. It tells you nothing about coding ability.
+
 TASK-016 adds [reviewed datasets and supervised training jobs](Documentation/Training/JOBS.md). The first approved domain is **application architecture**. Original project-authored examples are separated into train/validation/test groups, with a separate frozen 30-case answer-quality benchmark. `pnpm jobs` provides freeze, export/preview, approve, submit, start, cancel, resume, status and one-time test operations. Metadata lives in `data/training/registry.sqlite`; weight checkpoints remain separate files.
 
 The short 10-update baseline completed under a 60-second/1 GiB budget, with validation NLL 5.86 → 4.63 and held-out loss 4.64. This is pipeline evidence, **not useful learned explanations**; the answer-quality benchmark remains unscored. See [acceptance evidence](Documentation/Acceptance/TASK-016-domain-dataset-evaluation.md). Website ingestion never triggers training automatically, and retrieved content requires separate training permission.
@@ -148,9 +203,12 @@ pnpm test
 pnpm typecheck
 pnpm lint
 pnpm evaluate
+pnpm ci:local
 ```
 
-The current suite contains 86 tests, including persistent prompt provenance, read-only database/CLI behavior, profile isolation, refresh/withdrawal and ranking changes during inference, untrusted-source handling, checkpoint corruption/failure handling, exact multi-batch resume, bounded generation, read-only evaluation, dataset validation, optimizer numerics, bounded training, tokenizer round trips, kernel/full-model gradients, causal masking, batch isolation, padding, ingestion, retrieval, and response validation. Gradient checks compare backward results with numerical perturbations.
+At Phase 5, **116 tests passed** on Node 22.16.0 and 26.1.0. The local CI command checks the locked tool versions and runs a clean build and tests using installed dependencies. A successful run still reports `release: blocked`. Technical checks and independent release approval are separate.
+
+The original 86 tests covered persistent prompt provenance, read-only database/CLI behavior, profile isolation, refresh/withdrawal and ranking changes during inference, untrusted-source handling, checkpoint corruption/failure handling, exact multi-batch resume, bounded generation, read-only evaluation, dataset validation, optimizer numerics, bounded training, tokenizer round trips, kernel/full-model gradients, causal masking, batch isolation, padding, ingestion, retrieval, and response validation. Later tests cover case permissions, evidence integrity, release changes, recovery and alerts. Gradient checks compare backward results with numerical perturbations.
 
 `pnpm evaluate` prints five synthetic request fixtures, their responses, retrieval recall@3/nDCG@3, provenance checks, citation-ID checks, and insufficient-evidence behavior. Citation identity does not establish semantic support. Passing these checks does not demonstrate general application-building ability. The `lint` script currently repeats TypeScript checking rather than running a separate style linter.
 
@@ -159,6 +217,8 @@ The current suite contains 86 tests, including persistent prompt provenance, rea
 | Path | Purpose |
 | --- | --- |
 | `src/app/` | CLI and local demonstration assembly |
+| `src/security/` | Grants, evidence custody, advisory comparisons, review rules and recovery |
+| `scripts/ci.ts` | Local clean-build verification |
 | `src/agent/` | Read-only request orchestration and logs |
 | `src/knowledge/` | Markdown ingestion, lifecycle records, and lexical retrieval |
 | `src/knowledge/sqlite-store.ts` | Persistent versions, audits, FTS5 passages, and provenance |
@@ -173,6 +233,12 @@ The current suite contains 86 tests, including persistent prompt provenance, rea
 | `Documentation/` | Project scope, architecture, approved tasks, and session memory |
 
 ## Next milestones
+
+**Current decision: keep the pilot manual and synthetic.** Phases 0–5 delivered the tooling. Independent reviewers still need to measure accuracy and review time, review security and dependencies, agree on recovery and load targets, and sign off before release. The optional B16 experiment would study local AI drafting. No model has been authorized to make review decisions.
+
+The [AI coworker roadmap](Documentation/Project/FUTURE-CODING-AGENT-ROADMAP.md) describes the longer-term goal of researching across domains and safely inspecting, editing and testing code. The gap today includes useful learned explanations, connecting a validated model to retrieved evidence and giving an agent controlled workspace tools. Medical research is a future area of interest. There is no clinical capability.
+
+**If you are returning after a break**, read the [technical handover](Documentation/SessionMemory/TECHNICAL-HANDOVER.md) for current decisions, the [engineering backlog](docs/engineering-review/10-engineering-backlog.md) for B01–B16, and the [future roadmap](Documentation/Project/FUTURE-CODING-AGENT-ROADMAP.md) for the original product direction. Older acceptance records describe their own milestone. Their “next” steps may already be complete.
 
 TASK-001–016 are delivered. The security pilot takes priority over further training and workspace tools. See the [task register](Documentation/Tasks/README.md) and [technical handover](Documentation/SessionMemory/TECHNICAL-HANDOVER.md).
 
