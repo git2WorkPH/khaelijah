@@ -2,6 +2,8 @@
 
 ## Start here
 
+Read the [Phase 5 runbook](../Acceptance/PHASE-5.md) then [Phase 3 measurement protocol](../Acceptance/PHASE-3.md). Next arrange independent review, B11 human evidence, full dependency review and service objectives. Production release remains blocked. B16 is optional and requires separate approval. Earlier next steps are historical.
+
 Read [Phase 4](../Acceptance/PHASE-4.md), then the [backlog](../../docs/engineering-review/10-engineering-backlog.md). B12 and isolated B13 verified at 03276cb. Preserve withdrawal state and manual mode. B11 measurements remain open. Next seek approval for Phase 5 starting with B14. Earlier next steps below are historical.
 
 Read [Phase 3](../Acceptance/PHASE-3.md), then [validation gates](../../docs/engineering-review/05-automated-validation-strategy.md) and test/phase-three.test.ts. Manual-mode code c4d00bf verified. Next collect independent blinded labels and paired times. Keep automation off. Phase 4 requires separate approval. Earlier next steps below are historical.

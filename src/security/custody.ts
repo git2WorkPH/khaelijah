@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, createHash } from "node:crypto";
-import { lstatSync } from "node:fs";
+import { lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { artifact, createPrivate, directory, privateFile, readBounded, reference, requireCatalog } from "./files.js";
@@ -94,6 +94,43 @@ function ledger(db: DatabaseSync, root: string) {
   return {append, approvals, active, reports};
 }
 
+// Holds both rollback-journal stores stable during the synchronous copy.
+export function inspectRecovery<T>(root:string, copy:(counts:{events:number,evidence:number})=>T) {
+  directory(root);
+  using db=connect(root);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const schema of ["main","audit"])
+      if (db.prepare("PRAGMA "+schema+".integrity_check").get()?.integrity_check!=="ok")
+        throw new Denied("unavailable");
+    const {active,reports}=ledger(db,root);
+    const publicRoot=join(root,"..",".jc-public");
+    for (const release of ["manual-1","manual-2",...active.values()]) requireEligible(publicRoot,release);
+    for (const report of reports.values()) {
+      if (report.release!=="legacy") requireEligible(publicRoot,report.release);
+      if (!db.prepare("SELECT 1 FROM evidence WHERE id=? AND revision=?").get(report.id,report.revision))
+        throw new Denied("unavailable");
+    }
+    const rows=db.prepare("SELECT id,max(revision) AS revision FROM evidence GROUP BY id").all();
+    if (!rows.length) throw new Denied("invalid");
+    for (const name of readdirSync(root))
+      if (name.endsWith(".json") && !rows.some(row=>name===row.id+".json" || name===row.id+".grant.json"))
+        throw new Denied("scope");
+    for (const row of rows) {
+      if (!isCase(row.id)) throw new Denied("invalid");
+      const raw=readBounded(join(root,row.id+".grant.json"));
+      authorize(JSON.parse(raw),row.id,"backup",Number(row.revision),Date.now());
+      authorize(JSON.parse(raw),row.id,"read",Number(row.revision),Date.now());
+      const latest=db.prepare("SELECT payload FROM evidence WHERE id=? AND revision=?").get(row.id,Number(row.revision));
+      if (artifact(root,row.id)!==latest?.payload) throw new Denied("revision");
+      if (db.prepare("SELECT policy FROM evidence WHERE id=? AND revision=?").get(row.id,Number(row.revision))?.policy!==hash(raw))
+        throw new Denied("scope");
+    }
+    return copy({events:Number(db.prepare("SELECT count(*) n FROM events").get()!.n),
+      evidence:Number(db.prepare("SELECT count(*) n FROM evidence").get()!.n)});
+  } finally { db.exec("ROLLBACK"); }
+}
+
 export function execute(root: string, args: readonly string[], now = Date.now) {
   directory(root);
   using db = connect(root);
@@ -131,10 +168,16 @@ export function execute(root: string, args: readonly string[], now = Date.now) {
       }
     };
     check();
+    if (action==="backup") {
+      // Only the recovery command can copy a snapshot. This records the grant check.
+      output="authorized";
+    }
     const latest = db.prepare("SELECT * FROM evidence WHERE id=? ORDER BY revision DESC LIMIT 1").get(id);
     if (latest && (Number(latest.revision) > revision || (latest.revision === revision && latest.policy !== policy)))
       throw new Denied("revision");
-    if (action==="impact") {
+    if (action==="backup") {
+      if (latest?.revision!==revision) throw new Denied("revision");
+    } else if (action==="impact") {
       let eligible=true;
       try { requireEligible(publicRoot,release); } catch { eligible=false; }
       output=JSON.stringify({source:"catalog-v1",eligible,active:release,
