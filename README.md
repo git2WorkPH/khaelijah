@@ -150,6 +150,10 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+### Controlled language trial
+
+The [AI-001–007 results](Documentation/Acceptance/AI-001-007.md) cover subword tokenization, two model sizes, English pretraining, defensive instruction tuning and an experimental retrieval path. Run `pnpm ai:train` then `pnpm ai:evaluate RUN` with the printed run directory. The selected model answered 0/20 probes correctly. The experimental planner therefore returns cited templates. No checkpoint was promoted.
+
 ### Defensive cybersecurity exercise
 
 **Latest result:** The [expanded training experiment](Documentation/Acceptance/DEFENSE-V2.md) reduced validation loss but produced no useful answers on 16 unfamiliar prompts. Both checkpoints remain experimental.
