@@ -152,6 +152,10 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ### Defensive cybersecurity exercise
 
+**Latest result:** The [expanded training experiment](Documentation/Acceptance/DEFENSE-V2.md) reduced validation loss but produced no useful answers on 16 unfamiliar prompts. Both checkpoints remain experimental.
+
+Run `pnpm train:defense:v2` to train a fresh model on 120 examples. To compare both versions, use `pnpm evaluate:defense V1_CHECKPOINT V2_CHECKPOINT` with the two local checkpoint paths on the same Node runtime used for training.
+
 Run `pnpm train:defense` to train a fresh decoder for 600 updates on [original synthetic review examples](src/training/defense.ts). Each run creates a new ignored directory under `data/`. Use the printed checkpoint path in place of `CHECKPOINT`.
 
 ```sh
