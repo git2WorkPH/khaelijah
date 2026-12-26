@@ -8,6 +8,8 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "ai:train": "pnpm run build && node dist/app/language.js",
+    "ai:evaluate": "pnpm run build && node dist/app/language-eval.js",
     "evaluate:defense": "pnpm run build && node dist/app/defense-eval.js",
     "train:defense:v2": "pnpm run build && node dist/app/defense.js v2",
     "train:defense": "pnpm run build && node dist/app/defense.js",
