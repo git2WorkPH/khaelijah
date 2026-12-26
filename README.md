@@ -150,6 +150,19 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+### Defensive cybersecurity exercise
+
+Run `pnpm train:defense` to train a fresh decoder for 600 updates on [original synthetic review examples](src/training/defense.ts). Each run creates a new ignored directory under `data/`. Use the printed checkpoint path in place of `CHECKPOINT`.
+
+```sh
+pnpm model generate CHECKPOINT "Missing proof?"
+pnpm model generate CHECKPOINT "What if the evidence is incomplete?"
+```
+
+The first prompt appears in training. The second checks whether the model can handle a paraphrase. In the initial run it reproduced the first answer and produced incoherent text for the second. Validation loss fell from 6.008 to 5.256 on six separate examples. This tiny exercise demonstrates memorization. It cannot guide live assessments or reliably answer new questions.
+
+Training covers scope, evidence handling, access control, privacy, remediation and retest documentation. No target interaction, internet ingestion, benchmark scoring or pilot integration occurs. The local report and checkpoint are separate from the job registry. The original `model resume` command expects the pattern dataset and cannot resume this exercise.
+
 For a short, offline look at the model without training, run `pnpm build` then `pnpm research:profile`. It checks batch order and compares eight generated tokens with a reference calculation on synthetic examples. Matching tokens means the two calculations agree. It tells you nothing about coding ability.
 
 TASK-016 adds [reviewed datasets and supervised training jobs](Documentation/Training/JOBS.md). The first approved domain is **application architecture**. Original project-authored examples are separated into train/validation/test groups, with a separate frozen 30-case answer-quality benchmark. `pnpm jobs` provides freeze, export/preview, approve, submit, start, cancel, resume, status and one-time test operations. Metadata lives in `data/training/registry.sqlite`; weight checkpoints remain separate files.
