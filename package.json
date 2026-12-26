@@ -8,6 +8,8 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "evaluate:defense": "pnpm run build && node dist/app/defense-eval.js",
+    "train:defense:v2": "pnpm run build && node dist/app/defense.js v2",
     "train:defense": "pnpm run build && node dist/app/defense.js",
     "ci:local": "node --experimental-strip-types scripts/ci.ts",
     "recovery": "node --permission --allow-fs-read=dist --allow-fs-read=.jc-cases --allow-fs-write=.jc-cases --allow-fs-read=.jc-public --allow-fs-read=.jc-recovery '--allow-fs-read=.jc-recovery/*' --allow-fs-write=.jc-recovery '--allow-fs-write=.jc-recovery/*' dist/app/recovery.js",
