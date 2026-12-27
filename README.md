@@ -150,6 +150,10 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+### Larger English experiment
+
+Run `pnpm english:train` locally, then `pnpm english:evaluate RUN` using the printed run directory. The [coherence report](Documentation/Acceptance/ENGLISH-001.md) includes every prompt and completion from the second model. It reproduced six familiar passages verbatim and failed all six outside prompts. General English generation remains experimental.
+
 ### Controlled language trial
 
 The [AI-001–007 results](Documentation/Acceptance/AI-001-007.md) cover subword tokenization, two model sizes, English pretraining, defensive instruction tuning and an experimental retrieval path. Run `pnpm ai:train` then `pnpm ai:evaluate RUN` with the printed run directory. The selected model answered 0/20 probes correctly. The experimental planner therefore returns cited templates. No checkpoint was promoted.
