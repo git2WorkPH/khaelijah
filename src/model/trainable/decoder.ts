@@ -73,7 +73,9 @@ export class CausalDecoder {
   readonly config: DecoderConfig;
   readonly registry: ParameterRegistry;
   private readonly cache = new WeakMap<object, Cache>();
-  constructor(config: DecoderConfig = DEFAULT_DECODER_CONFIG) {
+  constructor(config: DecoderConfig = DEFAULT_DECODER_CONFIG, readonly vocabularySize:number = BYTE_VOCABULARY_SIZE) {
+    if (!Number.isSafeInteger(vocabularySize) || vocabularySize<BYTE_VOCABULARY_SIZE || vocabularySize>1024)
+      throw new Error("Unsupported vocabulary");
     for (const value of [config.context, config.width, config.blocks, config.heads, config.feedForward]) {
       if (!Number.isSafeInteger(value) || value < 1) throw new Error("Invalid decoder configuration.");
     }
@@ -83,21 +85,21 @@ export class CausalDecoder {
     const weight = (name: string, rows: number, cols: number) => this.registry.create(name, [rows, cols]);
     const norm = (name: string) => { this.registry.create(`${name}.gain`, [1, config.width], "one"); this.registry.create(`${name}.bias`, [1, config.width], "zero"); };
     const linear = (name: string, input: number, output: number) => { weight(`${name}.weight`, input, output); this.registry.create(`${name}.bias`, [1, output], "zero"); };
-    weight("token", BYTE_VOCABULARY_SIZE, config.width); weight("position", config.context, config.width);
+    weight("token", vocabularySize, config.width); weight("position", config.context, config.width);
     for (let i = 0; i < config.blocks; i++) {
       const prefix = `block.${i}`;
       norm(`${prefix}.norm1`); norm(`${prefix}.norm2`);
       for (const projection of ["q", "k", "v", "out"]) linear(`${prefix}.${projection}`, config.width, config.width);
       linear(`${prefix}.ff1`, config.width, config.feedForward); linear(`${prefix}.ff2`, config.feedForward, config.width);
     }
-    norm("final"); linear("vocabulary", config.width, BYTE_VOCABULARY_SIZE);
+    norm("final"); linear("vocabulary", config.width, vocabularySize);
   }
   parameters(): readonly Parameter[] { return this.registry.parameters(); }
 
   forward(batch: Batch, training = true): { logits: Float64Array; cache: object | null } {
     const { batchSize: b, sequenceLength: t } = batch, { width: d, heads: h } = this.config;
     if (!Number.isSafeInteger(b) || b < 1 || b > 32 || !Number.isSafeInteger(t) || t < 1 || t > this.config.context || batch.inputs.length !== b * t || batch.targets.length !== b * t || batch.targetMask.length !== b * t) throw new Error("Invalid batch shape.");
-    if (batch.inputs.some((id) => id < 0 || id >= BYTE_VOCABULARY_SIZE) || batch.targets.some((id) => id < 0 || id >= BYTE_VOCABULARY_SIZE) || batch.targetMask.some((mask) => mask > 1)) throw new Error("Invalid batch values.");
+    if (batch.inputs.some((id) => id < 0 || id >= this.vocabularySize) || batch.targets.some((id) => id < 0 || id >= this.vocabularySize) || batch.targetMask.some((mask) => mask > 1)) throw new Error("Invalid batch values.");
     for (let row = 0; row < b; row++) {
       let padding = false;
       for (let col = 0; col < t; col++) {

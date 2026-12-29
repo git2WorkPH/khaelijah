@@ -5,6 +5,7 @@ import { BOS, EOS, PAD, BYTE_VOCABULARY_SIZE, ByteTokenizer } from "./tokenizer.
 export interface GenerationOptions { maxNewTokens?: number; temperature?: number; topK?: number; random?: SeededRandom; }
 /** Read-only model evaluation. Only the caller-owned sampler advances in sampling mode. */
 export function generate(model: CausalDecoder, prompt: string, options: GenerationOptions = {}) {
+  if (model.vocabularySize!==BYTE_VOCABULARY_SIZE) throw new Error("Byte decoder required");
   const maxNewTokens = options.maxNewTokens ?? 64, temperature = options.temperature ?? 0, topK = options.topK ?? 257;
   if (typeof prompt !== "string" || Buffer.byteLength(prompt) > 65536 || !Number.isInteger(maxNewTokens) || maxNewTokens < 1 || maxNewTokens > 256 || !Number.isFinite(temperature) || temperature < 0 || !Number.isInteger(topK) || topK < 1 || topK > 257 || (temperature > 0 && !options.random)) throw new Error("Invalid generation settings/prompt.");
   if (options.random) new SeededRandom(options.random.state); // Validate before advancing caller-owned state.
