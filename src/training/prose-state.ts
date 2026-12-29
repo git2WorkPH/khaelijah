@@ -6,9 +6,9 @@ import { checkpointHash } from "./checkpoint.js";
 import { context,size,Lexicon,windows } from "./prose.js";
 
 export function setup(data:{train:string[],validation:string[]},width:number) {
-  if(width!==32&&width!==48) throw new Error("Unknown trial");
+  if(width!==32&&width!==48&&width!==192) throw new Error("Unknown trial");
   const lex=new Lexicon(data.train);
-  const config={...DEFAULT_DECODER_CONFIG,width,context};
+  const config={...DEFAULT_DECODER_CONFIG,width,context,feedForward:width===192?768:128};
   const model=new CausalDecoder(config,size);
   const optimizer=new AdamW(model.parameters());
   const training=windows(data.train,lex);

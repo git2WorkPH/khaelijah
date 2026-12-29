@@ -8,6 +8,9 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "apple:profile": "pnpm run build && node --experimental-ffi dist/app/apple-profile.js",
+    "apple:train": "pnpm run build && node --experimental-ffi dist/app/apple-train.js",
+    "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",
     "prose:train": "pnpm run build && node dist/app/prose-train.js",
     "prose:evaluate": "pnpm run build && node dist/app/prose-eval.js",

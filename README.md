@@ -150,6 +150,10 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+### Apple Silicon experiment
+
+The [Apple Silicon walkthrough](Documentation/Acceptance/APPLE-001.md) covers the Accelerate backend, four-book corpus, million-parameter trial and local Qwen comparison. On arm64 macOS with Node 26.1.0 and the pinned files, use `pnpm apple:profile`, `pnpm apple:train` and `pnpm apple:compare RUN`. The larger model fit comfortably in memory but failed language qualification. Existing commands still use the portable TypeScript implementation.
+
 ### Natural English prose trial
 
 The [AI-008–014 walkthrough](Documentation/Acceptance/AI-008-014.md) explains the pinned fable corpus, larger vocabulary, two model sizes and resumable training. The selected model scored 0/8 on reading and 0/6 on unseen endings. Specialist training stayed blocked. Use the walkthrough for the local commands and limits.
