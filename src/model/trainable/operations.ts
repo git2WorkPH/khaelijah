@@ -1,3 +1,4 @@
+import { accelerated } from "./accelerate.js";
 /** Row-major Float64 matrices. Kernels return explicit local derivatives;
  * the caller composes the graph and accumulates shared parameter gradients.
  */
@@ -54,6 +55,17 @@ export function matmul(left: Matrix, right: Matrix): Kernel {
   if (left.cols !== right.rows) throw new Error("Matmul shape mismatch.");
   const a = snapshot(left), b = snapshot(right);
   const output = new Matrix(a.rows, b.cols);
+  if(accelerated) {
+    const multiply=accelerated;
+    multiply(a,b,output,false,false);
+    if(!output.data.every(Number.isFinite)) throw new Error("Matmul overflow.");
+    return kernel(output,g=>{
+      const da=new Matrix(a.rows,a.cols),db=new Matrix(b.rows,b.cols);
+      multiply(g,b,da,false,true);
+      multiply(a,g,db,true,false);
+      return [da,db];
+    });
+  }
   for (let r = 0; r < a.rows; r++) for (let c = 0; c < b.cols; c++) {
     let sum = 0;
     for (let k = 0; k < a.cols; k++) sum += a.data[r * a.cols + k]! * b.data[k * b.cols + c]!;
