@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync,rmSync,writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Lexicon,partition,parseFables,windows,context,size } from "../dist/training/prose.js";
+import { setup,restore,save } from "../dist/training/prose-state.js";
+import { train,DEFAULT_TRAINING,evaluateLoss } from "../dist/training/trainer.js";
+import { score } from "../dist/evaluation/prose-score.js";
+import { reading,endings } from "../dist/evaluation/prose.js";
+import { generate } from "../dist/model/trainable/generation.js";
+
+const data={train:["A quiet day.","The bird flew home.","A quiet night."],validation:["A bird flew."]};
+test("source drift is denied and title families stay together",()=>{
+  assert.throws(()=>parseFables("different"),/Unreviewed/);
+  const parts=partition([{family:"same",body:"First"},{family:"same",body:"Second"}]);
+  assert.ok(Object.values(parts).some(rows=>rows.includes("First")&&rows.includes("Second")));
+  assert.throws(()=>partition([{family:"a",body:"same"},{family:"b",body:"same"}]));
+});
+test("expanded lexicon supports unknown words and 96 positions",()=>{
+  const lex=new Lexicon(data.train);
+  const line="A quiet unexpected word!";
+  const ids=lex.encode(line);
+  assert.ok(ids.some(id=>id>258&&id<size));
+  assert.equal(ids.map(i=>lex.piece(i)).join(""),line);
+  assert.throws(()=>lex.encode("λ"));
+  const chunks=windows(["x".repeat(140)],lex);
+  assert.ok(chunks.some(c=>c.sequenceLength===context));
+  assert.equal(chunks.reduce((n,c)=>n+c.targetMask.length,0),141);
+  const [answer]=windows(["Question? Answer."],lex,true);
+  assert.equal(answer!.targetMask.indexOf(1),lex.encode("Question?").length);
+});
+test("new process state resumes identically, rejects changed data, width and corruption",async t=>{
+  const root=mkdtempSync(join(tmpdir(),"prose-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const a=setup(data,32);
+  const step=(s:typeof a,n:number)=>train(s.model,s.training,s.optimizer,{...DEFAULT_TRAINING,maxSteps:n});
+  await step(a,2);
+  a.best=a.anchor=evaluateLoss(a.model,a.validation);
+  save(root,"latest",a);
+  const b=restore(root,"latest",setup(data,32));
+  await step(a,2);await step(b,2);
+  assert.deepEqual(a.model.parameters().map(p=>p.values),b.model.parameters().map(p=>p.values));
+  assert.deepEqual(a.optimizer.moments,b.optimizer.moments);
+  assert.throws(()=>generate(a.model,"text"),/Byte decoder/);
+  assert.throws(()=>restore(root,"latest",setup(data,48)));
+  assert.throws(()=>restore(root,"latest",setup({...data,train:["Changed"]},32)));
+  writeFileSync(join(root,"latest.json"),"{}");
+  assert.throws(()=>restore(root,"latest",setup(data,32)));
+});
+test("specialization needs both reading and novel coherent endings",()=>{
+  const answers=new Map<string,string>(reading);
+  const tails=["drank water","fell","sleep","life","move","up"];
+  endings.forEach(([p],i)=>answers.set(p," "+tails[i]+"."));
+  const respond=(p:string)=>answers.get(p)!;
+  assert.equal(score(respond,[]).qualified,true);
+  assert.equal(score(respond,endings.map(([p])=>p+respond(p))).qualified,false);
+  assert.equal(score(()=>"",[]).qualified,false);
+  assert.equal(score(p=>p.endsWith("?")?respond(p):" nonsense water. ",[]).qualified,false);
+});

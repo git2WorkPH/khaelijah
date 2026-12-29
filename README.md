@@ -150,6 +150,10 @@ To change a demonstration passage, edit its Markdown file and rerun the demo. Ad
 
 ## How the trainable model works
 
+### Natural English prose trial
+
+The [AI-008–014 walkthrough](Documentation/Acceptance/AI-008-014.md) explains the pinned fable corpus, larger vocabulary, two model sizes and resumable training. The selected model scored 0/8 on reading and 0/6 on unseen endings. Specialist training stayed blocked. Use the walkthrough for the local commands and limits.
+
 ### Larger English experiment
 
 Run `pnpm english:train` locally, then `pnpm english:evaluate RUN` using the printed run directory. The [coherence report](Documentation/Acceptance/ENGLISH-001.md) includes every prompt and completion from the second model. It reproduced six familiar passages verbatim and failed all six outside prompts. General English generation remains experimental.

@@ -8,6 +8,9 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "prose:import": "pnpm run build && node dist/app/prose-import.js",
+    "prose:train": "pnpm run build && node dist/app/prose-train.js",
+    "prose:evaluate": "pnpm run build && node dist/app/prose-eval.js",
     "english:train": "pnpm run build && node dist/app/english-train.js",
     "english:evaluate": "pnpm run build && node dist/app/english-eval.js",
     "ai:train": "pnpm run build && node dist/app/language.js",

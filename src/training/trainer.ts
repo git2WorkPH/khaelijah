@@ -1,5 +1,4 @@
 import { CausalDecoder, type Batch } from "../model/trainable/decoder.js";
-import { BYTE_VOCABULARY_SIZE } from "../model/trainable/tokenizer.js";
 import { maskedCrossEntropy } from "./loss.js";
 import { AdamW } from "./optimizer.js";
 import { setImmediate } from "node:timers/promises";
@@ -34,7 +33,7 @@ export function evaluateLoss(
       model.forward(batch, false).logits,
       batch.targets,
       batch.targetMask,
-      BYTE_VOCABULARY_SIZE,
+      model.vocabularySize,
     );
     total += loss.loss * loss.validTokens;
     count += loss.validTokens;
@@ -93,7 +92,7 @@ export async function train(
       output.logits,
       batch.targets,
       batch.targetMask,
-      BYTE_VOCABULARY_SIZE,
+      model.vocabularySize,
     );
     model.backward(output.cache, loss.gradient);
     const gradientNorm = optimizer.update();
