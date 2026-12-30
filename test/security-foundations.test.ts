@@ -17,7 +17,7 @@ test("pilot dependency graph excludes outbound, search, child and analytics clie
     const code = readFileSync(resolve("src/"+name+".ts"),"utf8");
     for (const [,dependency] of code.matchAll(/from "([^"]+)"/g)) {
       assert.ok(["node:crypto","node:fs","node:path","node:sqlite","./scope.js","./files.js",
-        "./intake.js","./review.js","../security/files.js","../security/custody.js"].includes(dependency!));
+        "./intake.js","./review.js","../security/files.js","../security/custody.js","../security/review.js"].includes(dependency!));
       if (name==="app/public-fixture") assert.ok(!dependency!.includes("custody"));
     }
     assert.doesNotMatch(code,/\b(fetch|WebSocket|require|eval|import)\s*\(|process\.env/);
@@ -276,4 +276,45 @@ test("quarantine rejects unsupported SARIF and draft grants require read and ref
   f.write("A.json",report(finding()));
   f.run("import");
   assert.throws(()=>f.run("draft"));
+});
+
+test("summary requires a current draft grant and tracks regression without closure",t=>{
+  const f=review(t);
+  const summary=(revision:string)=>{
+    const result=f.cli("cases","summary","A",revision);
+    assert.equal(result.status,0,result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  f.ingest(1,report(finding(),finding("JC-1","Green","store")));
+  const first=summary("1");
+  assert.equal(first.findings[0].regression,"no comparable prior revision");
+  assert.equal(first.counts.differing,1);
+  assert.equal(first.draftDigest,JSON.parse(f.run("draft")).digest);
+  assert.match(first.findings[0].next,/Green/);
+  f.ingest(2,report(finding("JC-1","Green"),finding("JC-1","Red","store")));
+  assert.equal(f.cli("cases","summary","A","1").status,1);
+  const second=summary("2");
+  assert.equal(second.findings[0].regression,"now matches");
+  assert.equal(second.findings[1].regression,"regressed");
+  assert.equal(second.counts.regressed,1);
+  assert.equal(second.state,"open");
+  assert.deepEqual(second.findings[1].evidence.spans,["/runs/0/results/1"]);
+  f.ingest(3,report(finding("JC-1","Green","ui",true)));
+  const third=summary("3");
+  assert.equal(third.unmatchedPriorObservations.length,1);
+  assert.equal(third.findings[0].regression,"inconclusive");
+  assert.equal(third.findings[0].required,null);
+  f.policy({revision:3});
+  assert.equal(f.cli("cases","summary","A","3").status,1);
+});
+test("summary withholds remedies for ambiguous, stale, disputed and unknown observations",t=>{
+  const f=review(t);
+  f.ingest(1,report(finding(),finding("JC-1","Blue"),finding("JC-2"),finding("JC-3"),finding("JC-4"),finding("JC-10")));
+  const output=JSON.parse(f.cli("cases","summary","A","1").stdout);
+  assert.equal(output.counts.uncertain,6);
+  for(const item of output.findings){
+    assert.equal(item.required,null);
+    assert.match(item.next,/Resolve/);
+    assert.ok(item.issues.length);
+  }
 });

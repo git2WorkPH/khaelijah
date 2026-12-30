@@ -24,6 +24,7 @@
     "research:labels": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --labels",
     "research:pointer": "pnpm run build && node --experimental-ffi dist/app/pointer.js",
     "research:hops": "pnpm run build && node --experimental-ffi dist/app/hops.js",
+    "research:polarity": "pnpm run build && node --experimental-ffi dist/app/polarity.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",
