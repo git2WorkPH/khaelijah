@@ -25,7 +25,7 @@ OLLAMA_HOST=127.0.0.1:11593 OLLAMA_NO_CLOUD=1 OLLAMA_NOHISTORY=1 OLLAMA_NUM_PARA
 
 In another terminal run `pnpm coworker notes` or `pnpm coworker queue`. Stop the server with Ctrl+C when finished. A missing or different model fails closed. There is no automatic download.
 
-Each exercise searches an in-memory SQLite store containing two original examples. The model sees one reviewed passage and drafts advice and a TypeScript function. Check the quotation and review the code yourself. The syntax check cannot establish correctness or safety. No draft is executed or saved. These commands cannot read your persistent database, accept arbitrary prompts or edit a project.
+Each exercise searches an in-memory SQLite store containing two original examples. The model sees one reviewed passage and drafts advice and a TypeScript function. Check the quotation and review the code yourself. The syntax check cannot establish correctness or safety. No draft is executed or saved. The notes and queue exercises cannot read your persistent database, accept arbitrary prompts or edit a project.
 
 **Train the custom model** using the [Apple setup](Documentation/Acceptance/APPLE-001.md) and a completed Apple run. Replace PARENT and TRIAL with the corresponding local run directories printed by training.
 
@@ -35,6 +35,24 @@ pnpm research:replay PARENT TRIAL
 ```
 
 This tests short answers about colors and objects. It uses the parent vocabulary, trains a separate checkpoint and stops early on a plateau within the two-hour training budget. Replay checks the saved validation loss and reports exact matches for each of three question forms. See the [experiment and results](Documentation/Tasks/Approved/DUAL-001.md).
+
+### Draft from a reviewed source
+
+Use a registered, approved technology source with active chunks in `data/knowledge.sqlite` or set `JC_KNOWLEDGE_DB`. The coworker opens the database read-only. Use public, nonpersonal technical material only. The following example assumes a source named `batch-guide` containing a batch size rule. Substitute your approved source ID and one to six lowercase search words.
+
+```sh
+pnpm coworker preview batch-guide batches
+# Read the passage locally. Only proceed if relevant and cleared for local inference.
+pnpm coworker draft batch-guide batches batch number PIN
+```
+
+Replace PIN with the preview fingerprint. Preview does not contact the model. A pin identifies the top matching passage and review record. It does not certify safety or prove a human read it. Repeat preview after changes. The draft step requires the offline server above and includes the quotation alongside a suggested function. Search words and registry metadata stay out of the model prompt.
+
+Choose one operation (`validate`, `normalize`, `deduplicate`, `filter`, `sort`, `batch`, `summarize`) and element type (`string`, `number`, `boolean`). Review the result manually. A passage can contain misleading instructions, and the syntax check cannot verify behavior or relevance. No web material enters training.
+
+### Compare reading transfer
+
+Run `pnpm research:transfer PARENT` with the same Apple parent as before. Use `pnpm research:replay PARENT TRIAL transfer` for the new run and omit `transfer` for the original trial. For the second experiment use `pnpm research:varied PARENT` and `pnpm research:replay PARENT TRIAL varied`. The three hit counts each cover 12 questions. The fresh score covers 12 rephrased color questions using the same held-out objects. See [DUAL-002](Documentation/Tasks/Approved/DUAL-002.md).
 
 **Use synthetic examples only.** This is a command-line prototype. There is no chat server, live security scanner or production release. Keep real reports, credentials, personal information and medical records out of prompts, files and examples. Commands and output can appear in shell history or logs.
 

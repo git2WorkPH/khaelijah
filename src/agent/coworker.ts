@@ -25,16 +25,31 @@ export function seed(store:SqliteKnowledgeStore) {
     fetchedAt:new Date().toISOString(),contentHash:createHash("sha256").update(text).digest("hex"),text,chunks:notes});
 }
 
-async function generate(prompt:string,send:typeof fetch) {
+async function bounded(response:Response,limit:number):Promise<unknown>{
+  if(!response.body)throw new Error("Empty response");
+  const reader=response.body.getReader();
+  const buffer=new Uint8Array(limit);
+  let offset=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    if(offset+value.length>limit){await reader.cancel();throw new Error("Response too large");}
+    buffer.set(value,offset);offset+=value.length;
+  }
+  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,offset)));
+}
+
+export async function generate(prompt:string,send:typeof fetch,beforeSend?:()=>Promise<void>) {
   const tags=await send(endpoint+"tags",{redirect:"error",signal:AbortSignal.timeout(5000)});
-  if(!tags.ok||!(await tags.json() as {models:{name:string,digest:string}[]}).models.some(m=>m.name===model&&m.digest===digest))
+  if(!tags.ok||!(await bounded(tags,262144) as {models:{name:string,digest:string}[]}).models.some(m=>m.name===model&&m.digest===digest))
     throw new Error("Pinned local model unavailable");
+  await beforeSend?.();
   const response=await send(endpoint+"generate",{method:"POST",redirect:"error",signal:AbortSignal.timeout(120000),
     headers:{"content-type":"application/json"},body:JSON.stringify({model,prompt,format:{type:"object",additionalProperties:false,required:["citation","plan","code"],
       properties:{citation:{type:"integer",enum:[1]},plan:{type:"string"},code:{type:"string"}}},stream:false,keep_alive:0,
       options:{temperature:0,seed:11,num_ctx:4096,num_predict:512}})});
   if(!response.ok) throw new Error("Generation failed");
-  const data=await response.json() as {response:string,done:boolean,model:string,done_reason:string};
+  const data=await bounded(response,65536) as {response:string,done:boolean,model:string,done_reason:string};
   if(data.model!==model||!data.done||data.done_reason!=="stop"||typeof data.response!=="string"||data.response.length>5000)
     throw new Error("Incomplete generation");
   const draft=JSON.parse(data.response);
@@ -63,8 +78,11 @@ Return JSON with citation (number 1), plan (brief explanation), code (a pure Typ
   });
   const response=await new ReadOnlyPlanningAgent(planner).plan(tasks[key],"exercise",new Date().toISOString());
   if(response.status!=="grounded")return {status:response.status};
+  checkSyntax(code);
+  return {status:"draft",model,plan:response.plan,code};
+}
+export function checkSyntax(code:string){
   // Parse in memory only. Never load modules, emit files or evaluate generated code.
   const diagnostics=ts.transpileModule(code,{reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022}}).diagnostics??[];
   if(diagnostics.length)throw new Error("Draft has syntax errors");
-  return {status:"draft",model,plan:response.plan,code};
 }

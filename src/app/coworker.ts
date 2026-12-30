@@ -1,15 +1,24 @@
 import { SqliteKnowledgeStore } from "../knowledge/sqlite-store.js";
 import { seed,cowork,tasks } from "../agent/coworker.js";
+import { reviewed } from "../agent/reviewed.js";
 
-try {
-  const key=process.argv[2]??"notes";
-  if(process.argv.length>3||!Object.hasOwn(tasks,key))throw new Error();
+async function run(){
+  const [key="notes",...args]=process.argv.slice(2);
+  if(key==="preview"||key==="draft"){
+    if(args.length!==(key==="preview"?2:5))throw new Error();
+    using store=new SqliteKnowledgeStore(process.env.JC_KNOWLEDGE_DB??"data/knowledge.sqlite",{readOnly:true});
+    return await reviewed(store,args);
+  }
+  if(args.length||!Object.hasOwn(tasks,key))throw new Error();
   using store=new SqliteKnowledgeStore(":memory:");
   seed(store);
-  const result=await cowork(store,key as keyof typeof tasks);
+  return await cowork(store,key as keyof typeof tasks);
+}
+try{
+  const result=await run();
   console.log(JSON.stringify(result,null,2));
-  if(result.status!=="draft")process.exitCode=1;
+  if(result.status!=="draft"&&result.status!=="preview")process.exitCode=1;
 }catch{
-  console.error("No draft. Check the exercise, pinned offline runtime and model response.");
+  console.error("Unavailable. Check request, source approval, passage pin and offline model.");
   process.exitCode=1;
 }

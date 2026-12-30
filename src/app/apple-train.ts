@@ -10,7 +10,9 @@ import { train,DEFAULT_TRAINING,evaluateLoss } from "../training/trainer.js";
 import { loadApple,saveApple } from "../training/apple-state.js";
 
 const began=performance.now(),deadline=began+7180000;
-const reading=process.argv[2]==="--reading";
+const v2=process.argv[2]==="--transfer";
+const v3=process.argv[2]==="--varied";
+const reading=v3||v2||process.argv[2]==="--reading";
 const prior=process.argv[reading?3:2];
 if((reading?process.argv.length!==4:process.argv.length>3)||(prior!==undefined&&(!/^data\/apple-[a-zA-Z0-9]{6}$/.test(prior)||!lstatSync(prior).isDirectory())))
   throw new Error("Invalid prior run");
@@ -40,7 +42,7 @@ function report(){
 }
 if(reading&&prior){
   loadApple(prior,s,"best");
-  adapt(s,readFileSync(join(prior,"best.bin")).subarray(0,32).toString("hex"));
+  adapt(s,readFileSync(join(prior,"best.bin")).subarray(0,32).toString("hex"),v2,v3);
   report();check();
 }else if(prior){
   loadApple(prior,s,"best");saveApple(root,s,"best");

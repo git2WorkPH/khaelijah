@@ -15,12 +15,19 @@ export const curriculum={
   validation:examples(["bell","bed"]),
   test:examples(["chair","lamp"])
 };
-export function adapt(s:State,parent:string) {
-  const lines=(rows:typeof curriculum.train)=>rows.map(([q,a])=>q+" "+a+".");
-  s.training=windows(lines(curriculum.train),s.lex,true);
+export const expanded={...curriculum,train:[...curriculum.train,...examples(["tree","leaf","ship","bird","fish","key","ring","shoe","sock","kite","flag","tent","coat rack","rug","pen","plate","fork","jar","jug","pot","drum","train","truck","bike","star","shell","rope","rock","rose","pear","bowl","brush","shirt","shirt button","ribbon","pool"])]};
+export const varied={...curriculum,train:expanded.train.flatMap(([q,a],i)=>{
+  if(i%3!==0)return [[q,a] as const];
+  const fact=q.split(".")[0]!;
+  return [[q,a],[fact+". What color is it?",a],[fact+". Which color do you see?",a]] as const;
+})};
+export function adapt(s:State,parent:string,v2=false,v3=false) {
+  const data=v3?varied:v2?expanded:curriculum;
+  const lines=(rows:ReadonlyArray<readonly [string,string]>)=>rows.map(([q,a])=>q+" "+a+".");
+  s.training=windows(lines(data.train),s.lex,true);
   s.validation=windows(lines(curriculum.validation),s.lex,true);
-  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:0.0003});
-  s.identity=checkpointHash({version:"reading-v1",base:s.identity,parent,curriculum,options:s.optimizer.options});
+  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:v3?0.00015:v2?0.0002:0.0003});
+  s.identity=checkpointHash({version:v3?"reading-v3":v2?"reading-v2":"reading-v1",base:s.identity,parent,curriculum:data,options:s.optimizer.options});
   s.best=s.anchor=Infinity;
   s.stale=0;
 }
