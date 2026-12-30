@@ -33,3 +33,7 @@ pnpm model:route ask state 0
 Replace state with order or effect to test another task. Only fixed synthetic prompt IDs are accepted. For reference scores use `pnpm model:route reference state` with the pinned Qwen model served locally on 127.0.0.1 port 11593 with cloud disabled. Missing selection, unreadable checkpoints and invalid labels fall back to that model. If neither produces a valid label the command reports none and exits 2. A valid but wrong label is still returned.
 
 After explicit human review only, use `pnpm model:route promote state data/apple-P3FdT5 data/scale-H1v1Cf data/broad-nkEvR3 APPROVAL` with the evaluation's approval digest. Promotion repeats the gate. The digest binds the selection and score, assumes trusted local files and provides no user authentication. SQLite stores one previous selection per task in data/routes.sqlite. Use `pnpm model:route rollback state` to restore it, or clear selection when no previous entry remains. Verify with status and ask.
+
+## Verification
+
+Implementation b2e012a passed pnpm lint, typecheck and local CI. An isolated archive passed 168 tests each on Node 22.16 and 26.1, Go tests and 15 bridge integration checks. A temporary database demonstrated promotion, persisted JC inference and rollback to null. With no promotion, live offline Qwen answered the same synthetic state question correctly. The temporary server was stopped. Release remains blocked pending independent review.

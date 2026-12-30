@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-010 handoff
+
+See [the local routing walkthrough](../Tasks/Approved/PLATFORM-010.md). Implementation b2e012a verified. Best step 5500. State and effect eligible only on fixed synthetic suites. No promotion. Next investigate event ordering and unseen paraphrases with a fresh evaluation set. Release remains blocked.
+
 ## PLATFORM-009 handoff
 
 Implementation 8e34de9 on task/platform-009-scale targeting master. Read [training results](../Tasks/Approved/PLATFORM-009.md). Next PLATFORM-010 qualification and fallback. Keep JC experimental. Preserve unrelated working edits.
