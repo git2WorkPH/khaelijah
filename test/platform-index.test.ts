@@ -1,0 +1,53 @@
+import {spawnSync} from "node:child_process";
+import test from "node:test";
+import assert from "node:assert/strict";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {mkdtempSync,writeFileSync,symlinkSync,linkSync,mkdirSync,unlinkSync,rmSync} from "node:fs";
+import {indexRepository} from "../dist/knowledge/repository.js";
+import {learn,distribution} from "../dist/training/pointer.js";
+import {setup} from "../dist/training/prose-state.js";
+
+test("local index resolves symbols, imports and deletions while excluding sensitive paths",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"jc-test-")),root=join(dir,"repo");
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  mkdirSync(root);
+  const external=join(dir,"external.ts");
+  writeFileSync(external,"export const outside=1");
+  symlinkSync(external,join(root,"escape.ts"));
+  symlinkSync(dir,join(root,"cycle"));
+  linkSync(external,join(root,"linked.ts"));
+  for(const path of ["credentials.ts","secret.ts",".env.ts","token.ts"])
+    writeFileSync(join(root,path),"export const excluded=1");
+  writeFileSync(join(root,"ordinary.ts"),'const password="fixture"');
+  mkdirSync(join(root,"node_modules"));
+  writeFileSync(join(root,"node_modules","vendor.ts"),"export class Vendor{}");
+  writeFileSync(join(root,"a.ts"),'import {build} from "./b.js";\nexport class App{}');
+  writeFileSync(join(root,"b.ts"),"export function build(){}");
+  const rows=indexRepository(root);
+  const cli=spawnSync(process.execPath,["dist/app/repo-index.js",root,"build"],{encoding:"utf8"});
+  assert.equal(cli.status,0);
+  assert.deepEqual(JSON.parse(cli.stdout),[rows[1]]);
+  const failed=spawnSync(process.execPath,["dist/app/repo-index.js",join(root,"missing")],{encoding:"utf8"});
+  assert.equal(failed.status,1);
+  assert.ok(!failed.stderr.includes(root));
+  assert.deepEqual(rows.map(r=>r.file),["a.ts","b.ts"]);
+  assert.deepEqual(rows[0]!.dependencies,["b.ts"]);
+  assert.equal(rows[0]!.symbols[0]!.line,2);
+  assert.equal(rows[1]!.symbols[0]!.name,"build");
+  unlinkSync(join(root,"b.ts"));
+  assert.deepEqual(indexRepository(root),[{...rows[0],dependencies:[]}]);
+  assert.throws(()=>indexRepository(join(root,"cycle")));
+});
+test("observed attention is normalized and leaves logits unchanged",()=>{
+  const {model}=setup({train:["a b"],validation:["a"]},32);
+  const batch={inputs:Int32Array.of(1,65,66),targets:new Int32Array(3),targetMask:new Uint8Array(3),batchSize:1,sequenceLength:3};
+  const heads:Float64Array[]=[];
+  const logits=model.forward(batch,false,w=>heads.push(w)).logits;
+  assert.deepEqual(logits,model.forward(batch,false).logits);
+  assert.equal(heads.length,8);
+  for(const h of heads)assert.ok(Math.abs(h.reduce((a,b)=>a+b,0)-1)<1e-8);
+  const rows=[{text:"a",x:[1,0]},{text:"b",x:[0,1]}],weights=[0,0];
+  learn(rows,"b",weights);
+  assert.ok(distribution(rows,weights)[1]!>0.5);
+});

@@ -15,6 +15,16 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Index a selected repository
+
+Run `pnpm repo:index ./cleared-demo` to list files, top-level declarations, line numbers and local import or re-export targets. Add a symbol for exact lookup, for example `pnpm repo:index ./cleared-demo build`. Use an explicitly selected, stable, cleared synthetic repository. Output includes relative paths and identifiers. The index is rebuilt in memory each time, so deletions take effect on the next call.
+
+The scanner parses TypeScript and JavaScript without executing source or loading project configuration. It skips hidden files, links, common build directories and suspected sensitive files. Filters can miss sensitive material or exclude legitimate code. Limits are 256 KiB per file, 8 MiB total input, 10,000 directory entries and 16 directory levels. Resolution covers simple relative imports. Aliases, package resolution, Go source and dynamic imports are outside this phase.
+
+## Study word copying
+
+With the Apple parent and a matching varied checkpoint, run `pnpm research:pointer PARENT VARIED aligned`. Append the printed pointer directory to replay saved weights. This optional extractive experiment selects up to three consecutive words from a short prompt. It leaves decoder weights and coworker behavior unchanged. See [Phase 3](Documentation/Tasks/Approved/PLATFORM-003.md).
+
 ## TypeScript and Go
 
 The [platform roadmap](Documentation/Project/ROADMAP.md) starts with an optional offline worker. With Go 1.22 or newer and the existing pnpm dependencies, run `pnpm bridge:verify`. This builds the worker, runs its tests and calls it from compiled TypeScript on synthetic passages. Expect indices 1, 0, 2 with scores 2, 1, 1. SQLite is the default. Set `JC_RANKER=go` to rerank reviewed passages.

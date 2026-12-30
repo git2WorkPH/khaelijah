@@ -96,7 +96,7 @@ export class CausalDecoder {
   }
   parameters(): readonly Parameter[] { return this.registry.parameters(); }
 
-  forward(batch: Batch, training = true): { logits: Float64Array; cache: object | null } {
+  forward(batch: Batch, training = true, observe?: (weights:Float64Array)=>void): { logits: Float64Array; cache: object | null } {
     const { batchSize: b, sequenceLength: t } = batch, { width: d, heads: h } = this.config;
     if (!Number.isSafeInteger(b) || b < 1 || b > 32 || !Number.isSafeInteger(t) || t < 1 || t > this.config.context || batch.inputs.length !== b * t || batch.targets.length !== b * t || batch.targetMask.length !== b * t) throw new Error("Invalid batch shape.");
     if (batch.inputs.some((id) => id < 0 || id >= this.vocabularySize) || batch.targets.some((id) => id < 0 || id >= this.vocabularySize) || batch.targetMask.some((mask) => mask > 1)) throw new Error("Invalid batch values.");
@@ -139,6 +139,7 @@ export class CausalDecoder {
           const kt = tape.op(transpose(kh.value), kh), scores = tape.op(matmul(qh.value, kt.value), qh, kt);
           const scaled = tape.op(scale(scores.value, 1 / Math.sqrt(headWidth)), scores);
           const probabilities = tape.op(maskedSoftmax(scaled.value, mask), scaled);
+          if(observe && !training)observe(probabilities.value.data.slice(-t));
           heads.push(tape.op(matmul(probabilities.value, vh.value), probabilities, vh));
         }
         batches.push(tape.op(concatenate(heads.map((node) => node.value), "cols"), ...heads));
