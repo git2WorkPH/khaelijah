@@ -19,3 +19,5 @@ Ran the compiled equivalent of `pnpm research:context PARENT VARIED` and replaye
 | Last object token | 57/64 | 80/128 | 23/64 |
 
 The object readout was added after inspecting punctuation results. These are exploratory probes of object category, not proof of verb comprehension. Templates and nouns repeat. No underlying Transformer update or checkpoint promotion. Next evaluate a fresh vocabulary with context-dependent meanings and a lexical baseline.
+
+COMMITTED afdeaf5. Isolated verification passed Go tests, 15 integration checks and 163 tests on each of Node 22.16.0 and 26.1.0. Release remains blocked.

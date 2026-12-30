@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-008 handoff
+
+Implementation afdeaf5 on task/platform-008-vscode targeting master. See [extension verification and contextual study](../Tasks/Approved/PLATFORM-008.md). Preserve unrelated local changes. Next PLATFORM-009. No promotion.
+
 ## PLATFORM-007 handoff
 
 Implementation a1ee786 on task/platform-007-project-memory targeting master. See [memory and transfer results](../Tasks/Approved/PLATFORM-007.md). Preserve unrelated app edits. Next PLATFORM-008. No promotion.
