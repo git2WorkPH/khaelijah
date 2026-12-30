@@ -31,3 +31,7 @@ The training run stopped at the plateau after 1,600 updates in 230 seconds at 48
 | Two links | 31/64 | 32/64 | 4/32 | 0/32 |
 
 The Phase 10 checks changed from 11 to 13 for order, 23 to 24 for state and stayed at 24 for effect, each out of 24. The candidate gave a valid label for every new question, yet failed every two-link reversal pair. Reject this candidate for deployment. The small paraphrase gain does not establish generalization. Next test paired contrastive training with a balanced validation set scored by complete pairs and a fresh independent benchmark.
+
+## Verification
+
+Implementation d65082f adds training and evaluation commands, a shared continuation loop for broad and temporal training, synthetic pairs and scoring tests. pnpm lint, pnpm typecheck and pnpm ci:local passed. The isolated commit passed 171 tests on each of Node 22.16 and 26.1, Go tests and 15 bridge integration checks. The local training and both decoder evaluations completed. No checkpoint or local database is included in Git.
