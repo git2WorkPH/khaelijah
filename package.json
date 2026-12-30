@@ -41,6 +41,8 @@
     "research:context": "pnpm run build && node --experimental-ffi dist/app/contextual.js",
     "research:scale": "pnpm run build && node --experimental-ffi dist/app/scale.js",
     "research:broad": "pnpm run build && node --experimental-ffi dist/app/broad.js",
+    "research:temporal": "pnpm run build && node --experimental-ffi dist/app/temporal.js",
+    "research:temporal-eval": "pnpm run build && node --experimental-ffi dist/app/temporal-eval.js",
     "model:route": "pnpm run build && node --experimental-ffi dist/app/route.js",
     "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",

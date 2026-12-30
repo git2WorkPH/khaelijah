@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-011 handoff
+
+Completed on task/platform-011-temporal from master. Implementation d65082f passed both Node suites and Go integration. [Results and reproduction](../Tasks/Approved/PLATFORM-011.md). No promotion. Preserve unrelated working edits. Next evaluate contrastive pair training with new held-out cases. Release remains blocked.
+
 ## PLATFORM-010 handoff
 
 See [the local routing walkthrough](../Tasks/Approved/PLATFORM-010.md). Implementation b2e012a verified. Best step 5500. State and effect eligible only on fixed synthetic suites. No promotion. Next investigate event ordering and unseen paraphrases with a fresh evaluation set. Release remains blocked.
