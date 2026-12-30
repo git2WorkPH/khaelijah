@@ -15,6 +15,26 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Remember project decisions
+
+Memory is off by default. Use a stable, cleared checkout with its own owner-controlled `.git` directory. Replace `./cleared-demo` and `build` with the selected checkout and symbol. List the available decisions first.
+
+```sh
+pnpm memory options
+pnpm memory save ./cleared-demo architecture ports-adapters 30
+pnpm memory save ./cleared-demo typing strict 14
+pnpm memory list ./cleared-demo
+pnpm repo:plan --memory ./cleared-demo "Review build"
+pnpm memory forget ./cleared-demo typing
+pnpm memory clear ./cleared-demo
+```
+
+The last number on save is the lifetime in days (1–90). Saving a category replaces its previous choice. Architecture, typing, testing, workflow and focus are fixed menus. The planner includes active preferences as guidance only when invoked with `--memory`. No decision authorizes an edit or overrides a source review.
+
+The local file `.git/jc-decisions-v1.json` stores only option keys, values and expiry times. No chat history, names, prompts, repository paths, code or finding reports are stored there. Do not supply private text as CLI arguments. Shell history can retain arguments. Reads ignore expired entries, and the next write removes them. Clear removes the file, not backups. Linked worktrees and submodules using a Git pointer file are unsupported. A stale lock after interruption blocks writes until inspected.
+
+For the separate vocabulary study run `pnpm research:semantic PARENT VARIED` with matching local Apple and varied checkpoints. Append the printed run directory to replay. See [Phase 7 results](Documentation/Tasks/Approved/PLATFORM-007.md).
+
 ## Summarize synthetic assessment evidence
 
 After importing a canonical synthetic case using the [pilot walkthrough](#follow-one-finding), run:

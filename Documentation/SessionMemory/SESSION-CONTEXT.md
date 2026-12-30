@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-007 handoff
+
+Implementation a1ee786 on task/platform-007-project-memory targeting master. See [memory and transfer results](../Tasks/Approved/PLATFORM-007.md). Preserve unrelated app edits. Next PLATFORM-008. No promotion.
+
 ## PLATFORM-006 handoff
 
 Implementation 1cb5a11 on task/platform-006-defensive-review targeting master. See [synthetic review and negation study](../Tasks/Approved/PLATFORM-006.md). Preserve unrelated app edits. Next PLATFORM-007. No promotion.
