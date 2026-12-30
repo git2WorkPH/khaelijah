@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 10 local routing
+
+[Training results and commands](../Tasks/Approved/PLATFORM-010.md). State and effect qualified on synthetic prompts. Event order failed. No active promotion.
+
 ## Phase 9 training comparison
 
 See [the benchmark and run instructions](Documentation/Tasks/Approved/PLATFORM-009.md). The custom decoder scored 16/36 after 4,250 updates against 33/36 for local Qwen. Training used original synthetic English and stopped at 4,500 updates. No promotion.
