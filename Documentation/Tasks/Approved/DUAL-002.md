@@ -1,6 +1,6 @@
 # DUAL-002 Reviewed coworker and reading transfer
 
-VERIFIED on task/dual-002-reviewed-coworker from master. CHANGES_UNCOMMITTED.
+VERIFIED on task/dual-002-reviewed-coworker from master. COMMITTED 5a0ca67.
 
 Extend DUAL-001 with reviewed SQLite evidence and composable TypeScript requests. Fail closed on stale, unreviewed or unmatched passages. Test live synthetic requests and negative cases. Compare an expanded curriculum against the same 36 probes, general language gates and a fresh phrasing. Preserve previous replay. Two hours maximum per run.
 
