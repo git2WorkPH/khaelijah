@@ -15,6 +15,28 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Preview and apply a controlled fix
+
+Use a disposable, stable directory containing a single cleared fixture. The `trim` recipe accepts a file named, for example, `notes.ts` with exactly this line and an optional final LF.
+
+```ts
+export function valid(text: string): boolean { return text.length > 0; }
+```
+
+```sh
+pnpm repo:patch preview ./cleared-demo notes.ts trim
+# Review the diff and tests. Substitute the approval value only if you accept both.
+pnpm repo:patch apply ./cleared-demo notes.ts trim APPROVAL
+pnpm repo:patch preview-restore ./cleared-demo notes.ts trim
+pnpm repo:patch restore ./cleared-demo notes.ts trim RESTORE_APPROVAL
+```
+
+The second recipe, `queue`, accepts only `export function fits(count: number): boolean { return count <= 32; }` and changes the comparison to strict less-than. Other modules and arbitrary model output are rejected. The approval value binds the file state, proposed change and tests. It is a confirmation mechanism, not user authentication.
+
+The CLI tests the candidate and checks the installed version in separate child processes with empty environments and temporary working directories. Only fixed fixture code and assertions run. This is process isolation, not an OS security sandbox. Automatic retries are disabled. A failed post-check triggers restoration if the target still matches. Avoid concurrent edits and inspect the file after an interruption. Replacement changes the inode and may lose file metadata.
+
+Run `pnpm research:hops PARENT VARIED` with the Apple and varied checkpoint directories. Append the saved run directory to replay. See [Phase 5 experiments](Documentation/Tasks/Approved/PLATFORM-005.md).
+
 ## Plan a development request
 
 Use a cleared, stable TypeScript or JavaScript repository. The local planner recognizes English review, refactoring and testing requests. Replace the sample path and symbol with ones from `pnpm repo:index`.

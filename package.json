@@ -8,6 +8,7 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "repo:patch": "pnpm run build && node dist/app/patch.js",
     "repo:plan": "pnpm run build && node dist/app/plan.js",
     "repo:index": "pnpm run build && node dist/app/repo-index.js",
     "bridge:build": "pnpm run build && cd bridge && GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0 go build -trimpath -buildvcs=false -o ../dist/jc-rank .",
@@ -22,6 +23,7 @@
     "research:copy": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --copy",
     "research:labels": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --labels",
     "research:pointer": "pnpm run build && node --experimental-ffi dist/app/pointer.js",
+    "research:hops": "pnpm run build && node --experimental-ffi dist/app/hops.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",
