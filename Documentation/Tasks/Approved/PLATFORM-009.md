@@ -40,3 +40,5 @@ The 192-wide custom Transformer was fine-tuned directly, without the pointer, se
 | Total | 0/36 | 16/36 | 33/36 |
 
 The reference ran locally with cloud disabled. The parent, fine-tuned and reference commands completed in 145.12, 22.84 and 16.25 seconds respectively. These include different setup costs, generation lengths and concurrent work. No speed ranking is warranted. Qwen weights and training data were not modified. The gap on unfamiliar wording is large. Keep the custom checkpoint experimental. Before routing any work to it, freeze more diverse tasks and test alternate phrasing and distractors. Production release remains blocked.
+
+COMMITTED 8e34de9. Lint and typecheck passed. Isolated checks passed 165 tests each on Node 22.16.0 and 26.1.0, Go tests and 15 integration checks.
