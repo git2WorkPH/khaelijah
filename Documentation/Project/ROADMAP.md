@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 9 training comparison
+
+See [the benchmark and run instructions](Documentation/Tasks/Approved/PLATFORM-009.md). The custom decoder scored 16/36 after 4,250 updates against 33/36 for local Qwen. Training used original synthetic English and stopped at 4,500 updates. No promotion.
+
 The [Phase 1 bridge](../Tasks/Approved/PLATFORM-001.md) connects TypeScript to an optional Go worker. [Phases 2–10](../Tasks/Proposed/PLATFORM-002-010.md) cover reviewed knowledge, repository indexing, natural-language planning, controlled edits, defensive review, memory, VS Code, training and qualification. Model experiments continue in parallel.
 
 The [earlier security pilot](../../docs/engineering-review/09-engineering-roadmap.md) uses separate phase numbers. Production release remains blocked. The following website training roadmap is historical.
