@@ -15,6 +15,16 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## TypeScript and Go
+
+The [platform roadmap](Documentation/Project/ROADMAP.md) starts with an optional offline worker. With Go 1.22 or newer and the existing pnpm dependencies, run `pnpm bridge:verify`. This builds the worker, runs its tests and calls it from compiled TypeScript on synthetic passages. Expect indices 1, 0, 2 with scores 2, 1, 1. Existing coworker commands still use SQLite directly.
+
+The worker counts distinct matching lowercase ASCII terms, breaks ties by input order and drops zero matches. The caller sends only a query and cleared passages over stdin. The process returns indices and scores over stdout. There is no network listener or database access. The worker is a trusted local binary, not a sandbox. Rebuild with `pnpm bridge:build` after cleaning dist.
+
+For the parallel experiment use `pnpm research:copy PARENT` then `pnpm research:replay PARENT TRIAL copy` with the Apple and reading directories. The new nouns score covers 24 questions about four objects held out from fine-tuning.
+
+Security support is limited to reviewing supplied evidence and planning remediation. JC Model cannot run a penetration test against an application or certify its security.
+
 ## Two local AI tracks
 
 **Try the coworker** with the installed Ollama runtime and pinned Qwen2.5 7B model. Start a dedicated server in one terminal.
