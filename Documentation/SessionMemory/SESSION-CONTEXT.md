@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-003 handoff
+
+Implementation 1cd5613 on task/platform-003-local-index targeting master. See [repository index and pointer study](../Tasks/Approved/PLATFORM-003.md). Preserve unrelated app edits. Next PLATFORM-004. No promotion.
+
 ## PLATFORM-002 handoff
 
 Implementation 7d2c567 on task/platform-002-reviewed-ranking targeting master. See [verified retrieval and copying results](../Tasks/Approved/PLATFORM-002.md). Preserve unrelated local changes. Next task is PLATFORM-003. No checkpoint promoted.
