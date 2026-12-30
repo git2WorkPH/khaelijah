@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 11 temporal reasoning
+
+[Experiment and results](../Tasks/Approved/PLATFORM-011.md). Unseen wording improved on the sample, but event reversal accuracy regressed. Keep the current routes.
+
 ## Phase 10 local routing
 
 [Training results and commands](../Tasks/Approved/PLATFORM-010.md). State and effect qualified on synthetic prompts. Event order failed. No active promotion.
