@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-009 handoff
+
+Implementation 8e34de9 on task/platform-009-scale targeting master. Read [training results](../Tasks/Approved/PLATFORM-009.md). Next PLATFORM-010 qualification and fallback. Keep JC experimental. Preserve unrelated working edits.
+
 ## PLATFORM-008 handoff
 
 Implementation afdeaf5 on task/platform-008-vscode targeting master. See [extension verification and contextual study](../Tasks/Approved/PLATFORM-008.md). Preserve unrelated local changes. Next PLATFORM-009. No promotion.

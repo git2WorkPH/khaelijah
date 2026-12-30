@@ -39,6 +39,8 @@
     "research:polarity": "pnpm run build && node --experimental-ffi dist/app/polarity.js",
     "research:semantic": "pnpm run build && node --experimental-ffi dist/app/semantic.js",
     "research:context": "pnpm run build && node --experimental-ffi dist/app/contextual.js",
+    "research:scale": "pnpm run build && node --experimental-ffi dist/app/scale.js",
+    "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",
