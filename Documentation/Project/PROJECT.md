@@ -12,7 +12,7 @@ Developer-focused AI platform (model runtime, knowledge layer, and application-b
 PROTOTYPE
 
 ## Technology stack
-- Language: TypeScript (strict mode); no Python runtime in product code.
+- Languages: TypeScript (strict mode) and Go for local workers; no Python runtime in product code.
 - Framework: Custom Transformer implementation; framework selection is deferred.
 - Platform: Local development first; service deployment later.
 - Backend: TypeScript service layer, deferred until the first vertical slice is designed.
@@ -77,7 +77,7 @@ Unless explicitly configured otherwise, development may create a local task bran
 - The model must not depend on training over the entire internet to stay current.
 - The knowledge layer must preserve source, retrieval time, version, and access/licensing metadata.
 - A technology or medical corpus must be selected per knowledge profile; medical output must not be represented as clinical diagnosis or treatment advice without separate safety work.
-- Product runtime code is TypeScript-only.
+- TypeScript owns orchestration and model training. Optional Go workers use versioned local interfaces.
 
 ## Owner decisions
 - Separate durable model capabilities from continuously updated external knowledge (ADR-001).

@@ -21,13 +21,17 @@ export const varied={...curriculum,train:expanded.train.flatMap(([q,a],i)=>{
   const fact=q.split(".")[0]!;
   return [[q,a],[fact+". What color is it?",a],[fact+". Which color do you see?",a]] as const;
 })};
-export function adapt(s:State,parent:string,v2=false,v3=false) {
-  const data=v3?varied:v2?expanded:curriculum;
+export const copying={...varied,train:[...varied.train,...varied.train.filter(([q])=>q.includes(". What is ")).flatMap(([q,a])=>[
+  [q,a],[q.split(".")[0]+". Which object is it?",a],["I see "+a+". What do I see?",a]
+] as const)]};
+export const novel=examples(["desk","drill","mug","cake"]).filter((_,i)=>i%3===2);
+export function adapt(s:State,parent:string,v2=false,v3=false,v4=false) {
+  const data=v4?copying:v3?varied:v2?expanded:curriculum;
   const lines=(rows:ReadonlyArray<readonly [string,string]>)=>rows.map(([q,a])=>q+" "+a+".");
   s.training=windows(lines(data.train),s.lex,true);
   s.validation=windows(lines(curriculum.validation),s.lex,true);
-  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:v3?0.00015:v2?0.0002:0.0003});
-  s.identity=checkpointHash({version:v3?"reading-v3":v2?"reading-v2":"reading-v1",base:s.identity,parent,curriculum:data,options:s.optimizer.options});
+  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:v4?0.00018:v3?0.00015:v2?0.0002:0.0003});
+  s.identity=checkpointHash({version:v4?"reading-v4":v3?"reading-v3":v2?"reading-v2":"reading-v1",base:s.identity,parent,curriculum:data,options:s.optimizer.options});
   s.best=s.anchor=Infinity;
   s.stale=0;
 }

@@ -1,6 +1,8 @@
-# Remaining roadmap — from websites to learned explanations
+# Local AI engineering platform roadmap
 
-The [security roadmap](../../docs/engineering-review/09-engineering-roadmap.md) supersedes the sequence below. [Phase 0](../Tasks/Approved/PHASE-0.md) is verified. Phase 1 awaits approval. The remaining text records prior decisions.
+The [Phase 1 bridge](../Tasks/Approved/PLATFORM-001.md) connects TypeScript to an optional Go worker. [Phases 2–10](../Tasks/Proposed/PLATFORM-002-010.md) cover reviewed knowledge, repository indexing, natural-language planning, controlled edits, defensive review, memory, VS Code, training and qualification. Model experiments continue in parallel.
+
+The [earlier security pilot](../../docs/engineering-review/09-engineering-roadmap.md) uses separate phase numbers. Production release remains blocked. The following website training roadmap is historical.
 
 Status: TASK-015–020 explicitly approved for implementation. TASK-015 and TASK-016 are verified; see session memory for Git closeout. Approval does not bypass source rights, laptop-only compute limits, quality gates or workspace-action permissions.
 

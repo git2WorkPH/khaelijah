@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-001 handoff
+
+Implementation bc79fb9 on task/platform-001-local-bridge targeting master. See [verification](../Tasks/Approved/PLATFORM-001.md). Preserve unrelated working edits. Next compare the worker against SQLite in PLATFORM-002. Keep varied as the experimental baseline.
+
 ## DUAL-002 handoff
 
 Implementation 5a0ca67 on task/dual-002-reviewed-coworker targeting master. Both runtimes passed 135 tests. Read [results](../Tasks/Approved/DUAL-002.md) before designing an independent noun-copying benchmark. No checkpoint promoted. Check current branch and worktree with `git status -sb`.
