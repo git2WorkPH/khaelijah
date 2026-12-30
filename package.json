@@ -12,6 +12,8 @@
     "apple:profile": "pnpm run build && node --experimental-ffi dist/app/apple-profile.js",
     "apple:train": "pnpm run build && node --experimental-ffi dist/app/apple-train.js",
     "research:reading": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --reading",
+    "research:transfer": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --transfer",
+    "research:varied": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --varied",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",

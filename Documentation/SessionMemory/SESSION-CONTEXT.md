@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## DUAL-002 handoff
+
+Implementation 5a0ca67 on task/dual-002-reviewed-coworker targeting master. Both runtimes passed 135 tests. Read [results](../Tasks/Approved/DUAL-002.md) before designing an independent noun-copying benchmark. No checkpoint promoted. Check current branch and worktree with `git status -sb`.
+
 ## Current milestone
 
 Phase 5 synthetic operations tooling 9a793e5 on task/phase-5-operations passed 116 tests on two runtimes. Owner deferred target approval and kept release blocked. Read [operations evidence](../Acceptance/PHASE-5.md). Earlier milestones are historical.
