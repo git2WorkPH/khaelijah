@@ -42,6 +42,13 @@ test("submit review preview commit and reopen CLI across two HTML layouts", asyn
   const result = spawnSync(process.execPath, [resolve("dist/app/ask.js"), "database"], { encoding: "utf8", env: { ...process.env, JC_KNOWLEDGE_DB: path, JC_KNOWLEDGE_PROFILE: "technology-fixtures" } });
   assert.equal(result.status, 0, result.stderr); const output = JSON.parse(result.stdout);
   assert.equal(output.response.status, "grounded"); assert.equal(output.response.evidence.passages.length, 2);
+  if(process.env.JC_RANKER==="go"){
+    for(const passage of output.response.evidence.passages){
+      assert.equal(passage.scoreKind,"go-coverage");
+      assert.equal(passage.chunk.documentVersion,1);
+      assert.equal(passage.chunk.sourceId,passage.source.id);
+    }
+  }
 });
 
 test("withdrawal and rejection cannot be undone by ingest or unchanged refresh", async (t) => {

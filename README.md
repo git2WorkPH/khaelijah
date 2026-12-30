@@ -17,13 +17,32 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 
 ## TypeScript and Go
 
-The [platform roadmap](Documentation/Project/ROADMAP.md) starts with an optional offline worker. With Go 1.22 or newer and the existing pnpm dependencies, run `pnpm bridge:verify`. This builds the worker, runs its tests and calls it from compiled TypeScript on synthetic passages. Expect indices 1, 0, 2 with scores 2, 1, 1. Existing coworker commands still use SQLite directly.
+The [platform roadmap](Documentation/Project/ROADMAP.md) starts with an optional offline worker. With Go 1.22 or newer and the existing pnpm dependencies, run `pnpm bridge:verify`. This builds the worker, runs its tests and calls it from compiled TypeScript on synthetic passages. Expect indices 1, 0, 2 with scores 2, 1, 1. SQLite is the default. Set `JC_RANKER=go` to rerank reviewed passages.
 
 The worker counts distinct matching lowercase ASCII terms, breaks ties by input order and drops zero matches. The caller sends only a query and cleared passages over stdin. The process returns indices and scores over stdout. There is no network listener or database access. The worker is a trusted local binary, not a sandbox. Rebuild with `pnpm bridge:build` after cleaning dist.
 
 For the parallel experiment use `pnpm research:copy PARENT` then `pnpm research:replay PARENT TRIAL copy` with the Apple and reading directories. The new nouns score covers 24 questions about four objects held out from fine-tuning.
 
 Security support is limited to reviewing supplied evidence and planning remediation. JC Model cannot run a penetration test against an application or certify its security.
+
+### Reviewed refresh and ranking
+
+Use public, cleared technology sources only. Run `pnpm ranking:verify` to build Go and compare both retrieval paths on synthetic data. With an approved source already registered, use the following commands, substituting its ID and the reviewed content hash.
+
+```sh
+pnpm sources due
+pnpm sources preview-due SOURCE_ID
+# Inspect the preview and confirm rights before activating a version.
+pnpm sources commit SOURCE_ID HASH
+JC_RANKER=go pnpm knowledge:ask "local storage"
+JC_RANKER=go pnpm coworker preview SOURCE_ID "local storage"
+```
+
+Use the same ranker for the draft command. Set JC_KNOWLEDGE_PROFILE for a nondefault search profile. Due checks use each source interval and last successful refresh, including unchanged content. Failed attempts leave the previous version active. Refresh is operator-triggered. There is no background crawler or automatic training.
+
+Go reranks up to ten SQLite candidates by distinct matched terms. SQLite resolves ties. Only active, registered and approved chunks with matching source URL and at most 4096 bytes qualify. Keep queries within 256 bytes. A missing worker stops the Go request. Review a fresh pin after changes.
+
+For the copying study run `pnpm research:labels PARENT` and `pnpm research:replay PARENT TRIAL labels`. See [Phase 2 results](Documentation/Tasks/Approved/PLATFORM-002.md).
 
 ## Two local AI tracks
 

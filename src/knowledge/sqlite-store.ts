@@ -625,6 +625,14 @@ export class SqliteKnowledgeStore implements Disposable {
     };
   }
 
+  dueSources(now=Date.now()){
+    const last=this.db.prepare("SELECT completed_at FROM refresh_runs WHERE source_id=? AND status IN ('added','updated','unchanged') ORDER BY id DESC LIMIT 1");
+    return this.registeredSources().filter(s=>s.status==="approved"&&s.review?.retrievalAllowed===true&&s.review.robotsAllowed===true)
+      .filter(s=>{
+        const row=last.get(s.id) as {completed_at:string}|undefined;
+        return !row||Date.parse(row.completed_at)+s.refreshSeconds*1000<=now;
+      }).map(s=>s.id).sort();
+  }
   audits(): Record<string, unknown>[] {
     return this.db
       .prepare("SELECT * FROM refresh_runs ORDER BY id")

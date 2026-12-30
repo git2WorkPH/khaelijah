@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-002 handoff
+
+Implementation 7d2c567 on task/platform-002-reviewed-ranking targeting master. See [verified retrieval and copying results](../Tasks/Approved/PLATFORM-002.md). Preserve unrelated local changes. Next task is PLATFORM-003. No checkpoint promoted.
+
 ## PLATFORM-001 handoff
 
 Implementation bc79fb9 on task/platform-001-local-bridge targeting master. See [verification](../Tasks/Approved/PLATFORM-001.md). Preserve unrelated working edits. Next compare the worker against SQLite in PLATFORM-002. Keep varied as the experimental baseline.
