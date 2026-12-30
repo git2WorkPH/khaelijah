@@ -15,6 +15,19 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Summarize synthetic assessment evidence
+
+After importing a canonical synthetic case using the [pilot walkthrough](#follow-one-finding), run:
+
+```sh
+pnpm build
+pnpm cases summary A 1
+```
+
+Substitute the current case and revision. Summary uses the existing draft grant, pinned catalog and audit trail. It shows the current observations, source pointers, build differences and next review steps. A subsequent revision can show a regression, a newly matching build or an inconclusive result. Missing findings remain unverified. The command cannot close cases, test a live application or verify real remediation.
+
+For the separate English study run `pnpm research:polarity PARENT VARIED` with an Apple run directory and matching varied checkpoint. Append the saved polarity directory to replay. See [Phase 6 results and limitations](Documentation/Tasks/Approved/PLATFORM-006.md).
+
 ## Preview and apply a controlled fix
 
 Use a disposable, stable directory containing a single cleared fixture. The `trim` recipe accepts a file named, for example, `notes.ts` with exactly this line and an optional final LF.

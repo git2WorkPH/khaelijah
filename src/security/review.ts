@@ -54,7 +54,7 @@ export function validate(id:CaseId, evidence:Evidence, citation:Citation) {
     return {local,publicFact,inference,recommendation};
   } catch { return unknown; }
 }
-export function render(id:CaseId, history:Evidence[]) {
+function buildReport(id:CaseId, history:Evidence[]) {
   const previous = new Map<string,string>();
   const observations = history.flatMap(({revision,digest,payload})=>{
     if (!payload.startsWith('{"version":')) return [];
@@ -104,6 +104,47 @@ export function render(id:CaseId, history:Evidence[]) {
   });
   const reviewQueue = observations.filter(o=>o.issues.length || o.scannerSeverity==="error")
     .map(o=>({observation:o.observation,reasons:o.issues.length ? o.issues : ["high impact"]}));
-  return JSON.stringify({case:id,renderer:2,ruleVersion:1,asOf,source:"catalog-v1",state:"open",
-    mode:"manual",observations,reviewQueue});
+  return {case:id,renderer:2,ruleVersion:1,asOf,source:"catalog-v1",state:"open",
+    mode:"manual",observations,reviewQueue};
+}
+
+export function render(id:CaseId,history:Evidence[]){
+  return JSON.stringify(buildReport(id,history));
+}
+
+// Called only on the authorized, pinned draft returned by custody.
+export function summarizeDraft(raw:string){
+  const {report,digest}=JSON.parse(raw) as {report:ReturnType<typeof buildReport>;digest:string};
+  const latest=report.observations.at(-1)!.revision;
+  const current=report.observations.filter(o=>o.revision===latest);
+  const findings=current.map(row=>{
+    const prior=report.observations.find(o=>o.observation===row.retestOf);
+    const required=row.advisory?.requiredBuild;
+    const build=row.facts.properties.build;
+    const unresolved=row.issues.length>0||!required||!build||
+      Object.values(row.claims).some(c=>c.status!=="supported");
+    const matches=build===required;
+    const comparable=prior&&!prior.issues.length&&prior.advisory?.requiredBuild===required&&
+      prior.revision===latest-1;
+    const regression=unresolved?"inconclusive":!comparable?"no comparable prior revision":
+      prior.facts.properties.build===required?
+        matches?"still matches":"regressed":
+        matches?"now matches":"still differs";
+    const decision=unresolved?"uncertain":matches?"matches":"differs";
+    const next=unresolved?
+      "Resolve the listed evidence gaps and request a fresh observation before selecting a remedy.":
+      matches?"Confirm the observed build with the maintainer and review behavior tests before closure.":
+      "Ask the maintainer to align the component with build "+required+" and submit a new report.";
+    return {observation:row.observation,component:row.facts.properties.component,rule:row.facts.ruleId,
+      scannerLevel:row.scannerSeverity,decision,observed:build,required:unresolved?null:required,
+      issues:row.issues,owner:row.ownerRole,next,regression,
+      evidence:{revision:latest,spans:row.spans,advisory:row.advisory?.span??null,prior:comparable?prior.observation:null}};
+  });
+  const absent=report.observations.filter(o=>o.revision===latest-1&&
+    !current.some(c=>c.retestOf===o.observation)).map(o=>o.observation);
+  return JSON.stringify({case:report.case,revision:latest,draftDigest:digest,asOf:report.asOf,state:"open",
+    counts:{observations:findings.length,uncertain:findings.filter(f=>f.decision==="uncertain").length,
+      differing:findings.filter(f=>f.decision==="differs").length,regressed:findings.filter(f=>f.regression==="regressed").length},
+    findings,unmatchedPriorObservations:absent,
+    scope:"Synthetic build evidence only. Missing observations do not establish remediation. Application behavior needs separate tests."});
 }
