@@ -8,6 +8,7 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "memory": "pnpm run build && node dist/app/memory.js",
     "repo:patch": "pnpm run build && node dist/app/patch.js",
     "repo:plan": "pnpm run build && node dist/app/plan.js",
     "repo:index": "pnpm run build && node dist/app/repo-index.js",
@@ -25,6 +26,7 @@
     "research:pointer": "pnpm run build && node --experimental-ffi dist/app/pointer.js",
     "research:hops": "pnpm run build && node --experimental-ffi dist/app/hops.js",
     "research:polarity": "pnpm run build && node --experimental-ffi dist/app/polarity.js",
+    "research:semantic": "pnpm run build && node --experimental-ffi dist/app/semantic.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",

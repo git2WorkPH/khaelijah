@@ -48,7 +48,7 @@ export const held = scenarios(
   "Tell me the color in X?",
 );
 
-export function polarityRows(s: State, q: string) {
+export function polarityRows(s: State, q: string, relation?: (word:string)=>boolean) {
   const rows = hopRows(s, q);
   const parts = q.toLowerCase().split(". ");
   const query = new Set(parts.pop()!.match(/[a-z]+/g));
@@ -60,7 +60,7 @@ export function polarityRows(s: State, q: string) {
           .map((right) => ({
             value: right.at(-1)!,
             negative: [...left,...right].some(w=>w==="not"||w==="never"),
-            holds: left.some(w=>["holds","hold","keeps","contains"].includes(w)),
+            holds: relation ? relation(left.at(-2)!) : left.some(w=>["holds","hold","keeps","contains"].includes(w)),
             is: right.includes("is"),
           }))
       : [],
