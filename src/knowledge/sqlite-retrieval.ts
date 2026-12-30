@@ -1,3 +1,4 @@
+import { rankLocal } from "./go-ranker.js";
 import { createHash } from "node:crypto";
 import type { KnowledgeProfile, RetrievedPassage, RetrievalPort, RetrievalOutcome, RetrievalQuery } from "../core/contracts.js";
 import { SqliteKnowledgeStore, type KnowledgeSearchResult } from "./sqlite-store.js";
@@ -50,5 +51,37 @@ export class SqliteRetriever implements RetrievalPort {
       const current = this.passage(row, p.retrievedAt);
       return JSON.stringify(current.chunk) === JSON.stringify(p.chunk) && JSON.stringify(current.source) === JSON.stringify(p.source);
     });
+  }
+}
+
+/** Opt-in second stage. SQLite owns candidate eligibility and breaks coverage ties. */
+export class ReviewedRanking implements RetrievalPort {
+  private readonly candidates:SqliteRetriever;
+  constructor(private readonly store:SqliteKnowledgeStore,private readonly profile:KnowledgeProfile,
+    private readonly rank:typeof rankLocal=rankLocal){
+    this.candidates=new SqliteRetriever({...profile,retrievalPolicy:{maxResults:10,minScore:0}},store);
+  }
+  private eligible(id:string){
+    const s=this.store.registeredSource(id);
+    return s?.id===id && this.profile.allowedSourceIds.includes(id) && s.profileId===this.profile.id &&
+      s.status==="approved" && s.review?.retrievalAllowed===true && s.review.robotsAllowed===true;
+  }
+  async isCurrent(passages:readonly RetrievedPassage[]){
+    return passages.every(p=>this.eligible(p.source.id)) && await this.candidates.isCurrent(passages);
+  }
+  async retrieve(query:RetrievalQuery):Promise<RetrievalOutcome>{
+    const empty={passages:[],warnings:["insufficient_evidence"]};
+    if(!Number.isInteger(query.limit)||query.limit<1||Buffer.byteLength(query.query)>256)return empty;
+    const result=await this.candidates.retrieve({...query,limit:10});
+    const rows=result.passages.filter(p=>this.eligible(p.source.id)&&
+      p.source.canonicalUrl===this.store.registeredSource(p.source.id)?.url &&
+      Buffer.byteLength(p.chunk.text)<=4096);
+    if(!rows.length||!await this.isCurrent(rows))return empty;
+    const terms=(query.query.toLowerCase().match(/[a-z0-9]+/g)??[]).filter(t=>t.length>1&&!stopWords.has(t));
+    const hits=this.rank(terms.join(" "),rows.map(p=>p.chunk.text));
+    const passages=hits.slice(0,Math.min(query.limit,this.profile.retrievalPolicy.maxResults))
+      .map(({index,score},i)=>({...rows[index]!,rank:i+1,score,scoreKind:"go-coverage" as const}));
+    if(!passages.length||!await this.isCurrent(passages))return empty;
+    return {passages,warnings:[]};
   }
 }

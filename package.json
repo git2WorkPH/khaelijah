@@ -10,6 +10,7 @@
   "scripts": {
     "bridge:build": "pnpm run build && cd bridge && GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0 go build -trimpath -buildvcs=false -o ../dist/jc-rank .",
     "bridge:verify": "pnpm run bridge:build && (cd bridge && GOTOOLCHAIN=local GOPROXY=off go test ./...) && node dist/app/bridge.js",
+    "ranking:verify": "pnpm run bridge:verify && tsc -p tsconfig.test.json && JC_REAL_BRIDGE=1 JC_RANKER=go node --test .test-dist/reviewed.test.js .test-dist/source-operations.test.js",
     "coworker": "pnpm run build && node dist/app/coworker.js",
     "apple:profile": "pnpm run build && node --experimental-ffi dist/app/apple-profile.js",
     "apple:train": "pnpm run build && node --experimental-ffi dist/app/apple-train.js",
@@ -17,6 +18,7 @@
     "research:transfer": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --transfer",
     "research:varied": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --varied",
     "research:copy": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --copy",
+    "research:labels": "pnpm run build && node --experimental-ffi dist/app/apple-train.js --labels",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",

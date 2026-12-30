@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { RetrievedPassage } from "../core/contracts.js";
-import { SqliteRetriever,sqliteKnowledgeProfile } from "../knowledge/sqlite-retrieval.js";
+import { ReviewedRanking,SqliteRetriever,sqliteKnowledgeProfile } from "../knowledge/sqlite-retrieval.js";
 import type { SqliteKnowledgeStore } from "../knowledge/sqlite-store.js";
 import { GroundedPlanner } from "../rag/grounded-planner.js";
 import { ReadOnlyPlanningAgent } from "./planning-agent.js";
@@ -17,7 +17,7 @@ const operations={
 };
 const types=["string","number","boolean"] as const;
 
-export async function reviewed(store:SqliteKnowledgeStore,args:string[],send=fetch){
+export async function reviewed(store:SqliteKnowledgeStore,args:string[],send=fetch,ranked=false){
   const [id,query,operation,type,pin]=args;
   if(!id||!query||!/^[a-z0-9-]{1,100}$/.test(id)||!/^([a-z]+ ){0,5}[a-z]+$/.test(query)||query.length>80)
     throw new Error("Invalid search");
@@ -33,7 +33,7 @@ export async function reviewed(store:SqliteKnowledgeStore,args:string[],send=fet
   const source=approved();
   const profile={...sqliteKnowledgeProfile,id:source.profileId,allowedSourceIds:[source.id],
     retrievalPolicy:{maxResults:1,minScore:0}};
-  const retriever=new SqliteRetriever(profile,store);
+  const retriever=ranked?new ReviewedRanking(store,profile):new SqliteRetriever(profile,store);
   function fingerprint(p:RetrievedPassage){
     if(p.source.id!==id||p.chunk.sourceId!==id||p.source.canonicalUrl!==source.url||
       p.chunk.text.length>1800||JSON.stringify(approved())!==JSON.stringify(source))throw new Error("Review changed");
@@ -43,7 +43,7 @@ export async function reviewed(store:SqliteKnowledgeStore,args:string[],send=fet
     const result=await retriever.retrieve({profileId:profile.id,query,limit:1,retrievedAt:new Date().toISOString()});
     const p=result.passages[0];
     if(!p||!await retriever.isCurrent([p]))return {status:"insufficient_evidence"};
-    return {status:"preview",text:p.chunk.text,pin:fingerprint(p)};
+    return {status:"preview",sourceId:id,version:p.chunk.documentVersion,ranking:p.scoreKind,text:p.chunk.text,pin:fingerprint(p)};
   }
   const goal=operations[operation as keyof typeof operations];
   let code="";
@@ -67,5 +67,5 @@ Evidence 1: ${JSON.stringify(passage.chunk.text)}`;
   if(result.status!=="grounded")return {status:result.status};
   if(fingerprint(result.evidence.passages[0]!)!==pin)throw new Error("Review changed");
   checkSyntax(code);
-  return {status:"draft",sourceId:id,pin,plan:result.plan,code};
+  return {status:"draft",sourceId:id,version:result.evidence.passages[0]!.chunk.documentVersion,pin,plan:result.plan,code};
 }

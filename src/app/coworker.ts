@@ -7,7 +7,7 @@ async function run(){
   if(key==="preview"||key==="draft"){
     if(args.length!==(key==="preview"?2:5))throw new Error();
     using store=new SqliteKnowledgeStore(process.env.JC_KNOWLEDGE_DB??"data/knowledge.sqlite",{readOnly:true});
-    return await reviewed(store,args);
+    return await reviewed(store,args,fetch,process.env.JC_RANKER==="go");
   }
   if(args.length||!Object.hasOwn(tasks,key))throw new Error();
   using store=new SqliteKnowledgeStore(":memory:");

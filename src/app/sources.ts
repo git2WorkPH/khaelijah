@@ -45,6 +45,15 @@ try {
     case "list":
       result = store.registeredSources();
       break;
+    case "due":
+      result=store.dueSources();
+      break;
+    case "preview-due": {
+      const id=arg(0);
+      if(!store.dueSources().includes(id))throw new Error("Source is not due");
+      result=await previewSource(store,id,directory);
+      break;
+    }
     case "preview":
       result = await previewSource(store, arg(0), directory);
       break;
@@ -84,7 +93,7 @@ try {
       break;
     default:
       throw new Error(
-        "Usage: pnpm sources submit <source.json> | policies <id> | review/reactivate <id> <review.json> | preview <id> | commit <id> <hash> | withdraw <id> <reviewer> <reason> | list | health | audit | backup <new-path>",
+        "Usage: pnpm sources submit <source.json> | policies <id> | review/reactivate <id> <review.json> | due | preview-due <id> | preview <id> | commit <id> <hash> | withdraw <id> <reviewer> <reason> | list | health | audit | backup <new-path>",
       );
   }
   console.log(JSON.stringify(result, null, 2));

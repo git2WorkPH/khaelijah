@@ -61,3 +61,56 @@ test("expanded exercise keeps all validation and test prompts separate",()=>{
   assert.ok(varied.train.every(([q])=>!/Which color is it|chair|lamp|bell|bed/.test(q)));
   assert.equal(new Set(rows.map(([q])=>q)).size,rows.length);
 });
+
+import { ReviewedRanking,SqliteRetriever,sqliteKnowledgeProfile } from "../dist/knowledge/sqlite-retrieval.js";
+import { rankLocal } from "../dist/knowledge/go-ranker.js";
+import { labels } from "../dist/training/reading.js";
+
+test("reviewed refresh and coverage ranking preserve source version and permissions",async()=>{
+  using db=new SqliteKnowledgeStore(":memory:");
+  db.submitSource(source);
+  assert.deepEqual(db.dueSources().filter(key=>key===id),[]);
+  db.reviewSource(id,review);
+  assert.deepEqual(db.dueSources().filter(key=>key===id),[id]);
+  const chunks=["queue queue queue queue","queue size "+"details ".repeat(120),"size"];
+  const text=chunks.join("\n");
+  const doc={...source,sourceId:id,canonicalUrl:url,text,chunks,fetchedAt:review.reviewedAt,
+    contentHash:createHash("sha256").update(text).digest("hex")};
+  db.ingest(doc);
+  const now=Date.parse(doc.fetchedAt);
+  assert.deepEqual(db.dueSources(now+3599999).filter(key=>key===id),[]);
+  assert.deepEqual(db.dueSources(now+3600000).filter(key=>key===id),[id]);
+  db.recordFailure(id,new Date(now+3600000).toISOString(),"fixture");
+  assert.deepEqual(db.dueSources(now+3600001).filter(key=>key===id),[id]);
+  db.ingest({...doc,fetchedAt:new Date(now+3600000).toISOString()});
+  assert.deepEqual(db.dueSources(now+3600001).filter(key=>key===id),[]);
+  const profile={...sqliteKnowledgeProfile,id:source.profileId,allowedSourceIds:[id]};
+  const baseline=new SqliteRetriever(profile,db);
+  const ranked=new ReviewedRanking(db,profile,process.env.JC_REAL_BRIDGE==="1"?rankLocal:
+    (q,rows)=>rows.map((row,index)=>({index,score:q.split(" ").filter(t=>row.includes(t)).length})).sort((a,b)=>b.score-a.score));
+  const query={profileId:profile.id,query:"queue size",limit:1,retrievedAt:doc.fetchedAt};
+  const first=(await baseline.retrieve(query)).passages[0]!;
+  const result=await ranked.retrieve(query);
+  const best=result.passages[0]!;
+  assert.equal(first.chunk.ordinal,0);
+  assert.equal(best.chunk.ordinal,1);
+  assert.equal(best.chunk.sourceId,id);
+  assert.equal(best.chunk.documentVersion,1);
+  assert.equal(best.score,2);
+  assert.equal((await ranked.retrieve({...query,query:"missing"})).passages.length,0);
+  if(process.env.JC_REAL_BRIDGE==="1"){
+    const preview=await reviewed(db,[id,query.query],async()=>assert.fail(),true);
+    assert.equal(preview.text,chunks[1]);
+  }
+  insert(db,"queue size changed");
+  assert.equal(await ranked.isCurrent(result.passages),false);
+  assert.equal((await ranked.retrieve(query)).passages[0]?.chunk.documentVersion,2);
+  assert.equal(db.registeredSource(id)?.review?.trainingAllowed,false);
+  db.withdrawSource(id,"fixture","exercise");
+  assert.deepEqual(db.dueSources().filter(key=>key===id),[]);
+  assert.equal((await ranked.retrieve(query)).passages.length,0);
+});
+test("synthetic labels exclude evaluation objects",()=>{
+  assert.equal(labels.train.length,2160);
+  assert.ok(labels.train.every(([q])=>! /\b(desk|drill|mug|cake|chair|lamp|bed|bell)\b/.test(q)));
+});

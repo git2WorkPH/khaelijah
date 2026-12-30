@@ -14,7 +14,8 @@ const began = performance.now(),
 const v2 = process.argv[2] === "--transfer";
 const v3 = process.argv[2] === "--varied";
 const v4 = process.argv[2] === "--copy";
-const reading = v4 || v3 || v2 || process.argv[2] === "--reading";
+const v5 = process.argv[2] === "--labels";
+const reading = v5 || v4 || v3 || v2 || process.argv[2] === "--reading";
 const prior = process.argv[reading ? 3 : 2];
 if (
   (reading ? process.argv.length !== 4 : process.argv.length > 3) ||
@@ -74,6 +75,7 @@ if (reading && prior) {
     v2,
     v3,
     v4,
+    v5,
   );
   report();
   check();

@@ -64,7 +64,7 @@ export interface RetrievedPassage {
   readonly rank: number;
   readonly source: SourceRecord;
   readonly retrievedAt: IsoInstant;
-  readonly scoreKind?: "local-lexical" | "sqlite-fts5";
+  readonly scoreKind?: "local-lexical" | "sqlite-fts5" | "go-coverage";
 }
 
 export interface RetrievalOutcome {

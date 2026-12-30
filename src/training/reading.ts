@@ -25,13 +25,19 @@ export const copying={...varied,train:[...varied.train,...varied.train.filter(([
   [q,a],[q.split(".")[0]+". Which object is it?",a],["I see "+a+". What do I see?",a]
 ] as const)]};
 export const novel=examples(["desk","drill","mug","cake"]).filter((_,i)=>i%3===2);
-export function adapt(s:State,parent:string,v2=false,v3=false,v4=false) {
-  const data=v4?copying:v3?varied:v2?expanded:curriculum;
+// Fixed synthetic labels force character reuse without adding benchmark objects.
+export const labels={...varied,train:[...varied.train,...Array.from({length:720},(_,i)=>{
+  const name=Array.from({length:3+i%3},(_,j)=>String.fromCharCode(97+((i+13)*(j*7+3)+Math.floor(i/(j+2)))%26)).join("");
+  const color=["red","blue","green","black","white","yellow"][Math.floor(i/3)%6]!;
+  return [`The ${name} is ${color}. What is ${color}?`,"the "+name] as const;
+})]};
+export function adapt(s:State,parent:string,v2=false,v3=false,v4=false,v5=false) {
+  const data=v5?labels:v4?copying:v3?varied:v2?expanded:curriculum;
   const lines=(rows:ReadonlyArray<readonly [string,string]>)=>rows.map(([q,a])=>q+" "+a+".");
   s.training=windows(lines(data.train),s.lex,true);
   s.validation=windows(lines(curriculum.validation),s.lex,true);
-  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:v4?0.00018:v3?0.00015:v2?0.0002:0.0003});
-  s.identity=checkpointHash({version:v4?"reading-v4":v3?"reading-v3":v2?"reading-v2":"reading-v1",base:s.identity,parent,curriculum:data,options:s.optimizer.options});
+  s.optimizer=new AdamW(s.model.parameters(),{...DEFAULT_ADAM,learningRate:v5?0.00015:v4?0.00018:v3?0.00015:v2?0.0002:0.0003});
+  s.identity=checkpointHash({version:v5?"reading-v5":v4?"reading-v4":v3?"reading-v3":v2?"reading-v2":"reading-v1",base:s.identity,parent,curriculum:data,options:s.optimizer.options});
   s.best=s.anchor=Infinity;
   s.stale=0;
 }
