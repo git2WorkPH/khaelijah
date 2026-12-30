@@ -15,6 +15,27 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Two local AI tracks
+
+**Try the coworker** with the installed Ollama runtime and pinned Qwen2.5 7B model. Start a dedicated server in one terminal.
+
+```sh
+OLLAMA_HOST=127.0.0.1:11593 OLLAMA_NO_CLOUD=1 OLLAMA_NOHISTORY=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 ollama serve
+```
+
+In another terminal run `pnpm coworker notes` or `pnpm coworker queue`. Stop the server with Ctrl+C when finished. A missing or different model fails closed. There is no automatic download.
+
+Each exercise searches an in-memory SQLite store containing two original examples. The model sees one reviewed passage and drafts advice and a TypeScript function. Check the quotation and review the code yourself. The syntax check cannot establish correctness or safety. No draft is executed or saved. These commands cannot read your persistent database, accept arbitrary prompts or edit a project.
+
+**Train the custom model** using the [Apple setup](Documentation/Acceptance/APPLE-001.md) and a completed Apple run. Replace PARENT and TRIAL with the corresponding local run directories printed by training.
+
+```sh
+pnpm research:reading PARENT
+pnpm research:replay PARENT TRIAL
+```
+
+This tests short answers about colors and objects. It uses the parent vocabulary, trains a separate checkpoint and stops early on a plateau within the two-hour training budget. Replay checks the saved validation loss and reports exact matches for each of three question forms. See the [experiment and results](Documentation/Tasks/Approved/DUAL-001.md).
+
 **Use synthetic examples only.** This is a command-line prototype. There is no chat server, live security scanner or production release. Keep real reports, credentials, personal information and medical records out of prompts, files and examples. Commands and output can appear in shell history or logs.
 
 ## Quick start

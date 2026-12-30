@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { adapt,curriculum } from "../training/reading.js";
+import { complete,score } from "../evaluation/prose-score.js";
 import { mkdtempSync,appendFileSync,lstatSync } from "node:fs";
 import { join } from "node:path";
 import { enableAccelerate } from "../model/trainable/accelerate.js";
@@ -7,11 +10,12 @@ import { train,DEFAULT_TRAINING,evaluateLoss } from "../training/trainer.js";
 import { loadApple,saveApple } from "../training/apple-state.js";
 
 const began=performance.now(),deadline=began+7180000;
-const prior=process.argv[2];
-if(process.argv.length>3||(prior!==undefined&&(!/^data\/apple-[a-zA-Z0-9]{6}$/.test(prior)||!lstatSync(prior).isDirectory())))
+const reading=process.argv[2]==="--reading";
+const prior=process.argv[reading?3:2];
+if((reading?process.argv.length!==4:process.argv.length>3)||(prior!==undefined&&(!/^data\/apple-[a-zA-Z0-9]{6}$/.test(prior)||!lstatSync(prior).isDirectory())))
   throw new Error("Invalid prior run");
 await enableAccelerate();
-const s=setup(library(),192),root=mkdtempSync("data/apple-");
+const s=setup(library(),192),root=mkdtempSync(reading?"data/reading-":"data/apple-");
 const abort=new AbortController();
 process.once("SIGINT",()=>abort.abort());
 process.once("SIGTERM",()=>abort.abort());
@@ -29,14 +33,23 @@ function check() {
   saveApple(root,s,"latest");
   log("validation",loss);
 }
-if(prior){
+function report(){
+  const {correct,coherent}=score(q=>complete(s,q),library().train);
+  const hits=curriculum.test.filter(([q,a])=>complete(s,q).trim().toLowerCase().replace(/\.$/,"")===a).length;
+  console.log(JSON.stringify({correct,coherent,hits,total:curriculum.test.length}));
+}
+if(reading&&prior){
+  loadApple(prior,s,"best");
+  adapt(s,readFileSync(join(prior,"best.bin")).subarray(0,32).toString("hex"));
+  report();check();
+}else if(prior){
   loadApple(prior,s,"best");saveApple(root,s,"best");
   loadApple(prior,s,"latest");s.stale=0;
 }else check();
 let reason="time_limit";
 while(performance.now()<deadline&&s.stale<6){
   const result=await train(s.model,s.training,s.optimizer,{...DEFAULT_TRAINING,
-    maxSteps:250,maxMilliseconds:Math.max(1,deadline-performance.now()),signal:abort.signal});
+    maxSteps:reading?100:250,maxMilliseconds:Math.max(1,deadline-performance.now()),signal:abort.signal});
   if(result.stopReason!=="max_steps"){
     reason=result.stopReason;
     if(reason!=="memory_limit")saveApple(root,s,"latest");
@@ -46,3 +59,4 @@ while(performance.now()<deadline&&s.stale<6){
   check();
 }
 log(s.stale>=6?"plateau":reason);
+if(reading&&!process.exitCode){loadApple(root,s,"best");report();}
