@@ -15,6 +15,22 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Plan a development request
+
+Use a cleared, stable TypeScript or JavaScript repository. The local planner recognizes English review, refactoring and testing requests. Replace the sample path and symbol with ones from `pnpm repo:index`.
+
+```sh
+pnpm repo:plan ./cleared-demo "Review AuthService"
+pnpm repo:plan ./cleared-demo "Propose a refactoring plan for AuthService in src/auth.ts"
+pnpm repo:plan ./cleared-demo "Plan tests for splitList" batch-guide batches PIN
+```
+
+The last example requires an approved source, search term and current pin from `pnpm coworker preview batch-guide batches`. Use the same database and ranking settings. An outdated pin requires a fresh review. Only use cleared synthetic or public inputs. Shell history and terminal output may retain arguments and results.
+
+A plan links steps to a declaration, imports, importing files and optional source quotation. If the output says `clarify`, rerun with one intent, relative file and symbol. This is a rule-based planner. It cannot establish runtime behavior, edit files, execute target code or send repository contents to a model.
+
+For the separate research track use `pnpm research:pointer PARENT VARIED relative` or replace `relative` with `cross`. Append the saved pointer directory to replay. See [Phase 4 results](Documentation/Tasks/Approved/PLATFORM-004.md).
+
 ## Index a selected repository
 
 Run `pnpm repo:index ./cleared-demo` to list files, top-level declarations, line numbers and local import or re-export targets. Add a symbol for exact lookup, for example `pnpm repo:index ./cleared-demo build`. Use an explicitly selected, stable, cleared synthetic repository. Output includes relative paths and identifiers. The index is rebuilt in memory each time, so deletions take effect on the next call.

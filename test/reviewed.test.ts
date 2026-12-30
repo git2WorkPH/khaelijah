@@ -114,3 +114,20 @@ test("synthetic labels exclude evaluation objects",()=>{
   assert.equal(labels.train.length,2160);
   assert.ok(labels.train.every(([q])=>! /\b(desk|drill|mug|cake|chair|lamp|bed|bell)\b/.test(q)));
 });
+
+import {developmentPlan} from "../dist/agent/development-plan.js";
+test("planning binds reviewed evidence and refuses superseded or withdrawn citations",async()=>{
+  using db=new SqliteKnowledgeStore(":memory:");
+  db.submitSource(source);db.reviewSource(id,review);insert(db);
+  const preview=await reviewed(db,[id,"batches"],async()=>assert.fail());
+  const files=[{file:"list.ts",symbols:[{name:"splitList",line:2,kind:"function"}],dependencies:[]}];
+  const plan=()=>developmentPlan(files,"Refactor splitList",{store:db,source:id,query:"batches",pin:preview.pin!});
+  const first=await plan();
+  assert.equal(first.status,"plan");
+  assert.equal(first.citation?.version,1);
+  assert.equal(first.citation?.quote,preview.text);
+  insert(db,"Keep batches under five items.");
+  assert.equal((await plan()).status,"clarify");
+  db.withdrawSource(id,"fixture","exercise");
+  assert.equal((await plan()).status,"clarify");
+});

@@ -4,7 +4,7 @@ import {context} from "./prose.js";
 
 export interface Span { text:string; x:number[] }
 // A learned distribution over contiguous prompt spans, with a null candidate.
-export function spans(s:State,q:string,scale=1,aligned=false){
+export function spans(s:State,q:string,scale=1,aligned=false,relative=false,cross=false){
   const ids=Int32Array.from([BOS,...s.lex.encode(q)]),n=ids.length;
   if(n>=context)throw new Error("Prompt exceeds context");
   const heads:Float64Array[]=[];
@@ -12,6 +12,10 @@ export function spans(s:State,q:string,scale=1,aligned=false){
     sequenceLength:n,batchSize:1},false,w=>heads.push(w));
   const words=[...q.matchAll(/[A-Za-z]+/g)];
   const result:Span[]=[];
+  const facts=q.split(".").slice(0,-1);
+  const question=new Set(q.split(".").at(-1)!.toLowerCase().match(/[a-z]+/g));
+  const attention=facts.map(f=>Math.exp((f.toLowerCase().match(/[a-z]+/g)??[]).filter(t=>question.has(t)&&!["the","is","a","was"].includes(t)).length));
+  const sum=attention.reduce((a,b)=>a+b,0);
   for(const [i,m] of words.entries()){
     for(let length=1;length<=3&&i+length<=words.length;length++){
       const end=words[i+length-1]!,text=q.slice(m.index,end.index+end[0].length);
@@ -19,6 +23,14 @@ export function spans(s:State,q:string,scale=1,aligned=false){
       const start=1+s.lex.encode(q.slice(0,m.index)).length;
       const stop=start+s.lex.encode(text).length;
       const flags=[i,length,words.length-i-length].flatMap(v=>Array.from({length:12},(_,k)=>Number(k===v)));
+      if(relative){
+        // Local boundary features instead of absolute word offsets.
+        flags.fill(0);flags[length]=1;
+        const before=q.slice(0,m.index).toLowerCase(),after=q.slice(end.index+end[0].length).toLowerCase();
+        const local=[/^the /i.test(text),/^ is\b/.test(after),/^\./.test(after),/ is $/.test(before),/ a $/.test(before),
+          /^(a|the) /i.test(text),/^[a-z]+$/i.test(text),!after.includes("."),/ the $/.test(before),/^ [a-z]+\./.test(after)];
+        local.forEach((v,j)=>flags[j+4]=Number(v));
+      }
       const features=[...flags,Number(q.toLowerCase().includes(text.toLowerCase(),end.index+end[0].length)),
         ...heads.map(w=>scale*w.slice(start,stop).reduce((a,b)=>a+b,0))];
       const tail=q.split(/[.!]/).at(-1)!.trim().toLowerCase().replace(aligned?"?":"","").split(" ");
@@ -26,7 +38,7 @@ export function spans(s:State,q:string,scale=1,aligned=false){
       if(aligned){
         const sentence=q.slice(0,m.index).split(".").at(-1)!+q.slice(m.index).split(".")[0]!;
         const shared=sentence.toLowerCase().split(" ").some(w=>w.length>2&&tail.includes(w.replace("?",""))&&w!=="the");
-        features.push(Number(shared));
+        features.push(cross?(attention[q.slice(0,m.index).split(".").length-1]??0)/(sum||1):Number(shared));
       }
       result.push({text:text.toLowerCase(),x:[...features,...gates.flatMap(g=>features.map(f=>g*f))]});
     }
