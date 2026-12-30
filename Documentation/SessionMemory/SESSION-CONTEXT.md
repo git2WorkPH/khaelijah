@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-005 handoff
+
+Implementation 791c4ea on task/platform-005-controlled-patches targeting master. See [patch constraints and training controls](../Tasks/Approved/PLATFORM-005.md). Preserve unrelated local app changes. Next PLATFORM-006 defensive review. No promotion.
+
 ## PLATFORM-004 handoff
 
 Implementation 412bb58 on task/platform-004-planning targeting master. See [planning and copying results](../Tasks/Approved/PLATFORM-004.md). Preserve unrelated app changes. Next PLATFORM-005. No promotion.
