@@ -2,9 +2,20 @@
   "name": "jc-model",
   "version": "0.1.0",
   "private": true,
+  "displayName": "JC Model Local Review",
+  "publisher": "jc-local",
+  "main": "./dist/ide/extension.cjs",
+  "extensionKind": ["ui"],
+  "capabilities": {"untrustedWorkspaces":{"supported":false},"virtualWorkspaces":{"supported":false}},
+  "contributes": {"commands":[
+    {"command":"jcModel.plan","title":"JC Model: Plan Development Request"},
+    {"command":"jcModel.preview","title":"JC Model: Review Fixture Patch"},
+    {"command":"jcModel.cancel","title":"JC Model: Cancel Review"}
+  ]},
   "packageManager": "pnpm@12.21.0",
   "type": "module",
   "engines": {
+    "vscode": "^1.100.0",
     "node": ">=22.16"
   },
   "scripts": {
@@ -27,6 +38,7 @@
     "research:hops": "pnpm run build && node --experimental-ffi dist/app/hops.js",
     "research:polarity": "pnpm run build && node --experimental-ffi dist/app/polarity.js",
     "research:semantic": "pnpm run build && node --experimental-ffi dist/app/semantic.js",
+    "research:context": "pnpm run build && node --experimental-ffi dist/app/contextual.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
     "apple:compare": "pnpm run build && node dist/app/apple-compare.js",
     "prose:import": "pnpm run build && node dist/app/prose-import.js",

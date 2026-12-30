@@ -131,3 +131,30 @@ test("planning binds reviewed evidence and refuses superseded or withdrawn citat
   db.withdrawSource(id,"fixture","exercise");
   assert.equal((await plan()).status,"clarify");
 });
+
+import {controller} from "../dist/ide/review.js";
+import {mkdtempSync,mkdirSync,rmSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+test("IDE displays a reviewed citation only for the current pin",async t=>{
+  const root=mkdtempSync(join(tmpdir(),"jc-ide-"));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  mkdirSync(join(root,"data"));
+  writeFileSync(join(root,"list.ts"),"export function splitList(){}");
+  using db=new SqliteKnowledgeStore(join(root,"data","knowledge.sqlite"));
+  db.submitSource(source);db.reviewSource(id,review);insert(db);
+  const preview=await reviewed(db,[id,"batches"],async()=>assert.fail());
+  let output="";
+  const replies=["Review splitList",id,"batches",preview.pin!];
+  const args=[...replies,...replies];
+  const panel=controller({root:()=>({scheme:"file",fsPath:root}),file:()=>undefined,
+    ask:async()=>args.shift(),choose:async()=>"Include pinned source",show:v=>{output=v;},
+    diff:async()=>assert.fail(),close:()=>{output="";}});
+  await panel.start("plan");
+  assert.ok(output.includes(preview.text!));
+  assert.ok(output.includes(preview.pin!));
+  insert(db,"Keep batches under five items.");
+  await panel.start("plan");
+  assert.ok(!output.includes(preview.text!));
+  assert.match(output,/preview|pin/i);
+});

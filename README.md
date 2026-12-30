@@ -15,6 +15,23 @@ The recent work focused on the **offline security review pilot**. It uses rules 
 | Check the build or rehearse recovery | [Verification](#verification) and [operations](Documentation/Acceptance/PHASE-5.md) | Local test results and a restore drill |
 | See what is unfinished | [Next milestones](#next-milestones) | Release blockers and the future coworker roadmap |
 
+## Review a project in VS Code
+
+From this checkout, build the extension and open a separate Extension Development Host. Replace the last argument with a cleared local project.
+
+```sh
+pnpm build
+code --new-window --extensionDevelopmentPath="$PWD" ./cleared-demo
+```
+
+Use a single trusted local folder. Open the Command Palette (Shift+Command+P on macOS) and search for **JC Model**.
+
+- **Plan Development Request** accepts a request such as `Review valid`. Choose a plan without memory, opt in to approved decisions, or include an approved passage from the selected project's `data/knowledge.sqlite`. For the last option supply the same source ID, search and pin used for preview. See the JC Model Review output channel for steps, file citations and clarifying questions.
+- **Review Fixture Patch** requires an active, saved fixture matching one of the recipes below. Choose trim or queue. Inspect the native diff and proposed checks. Cancel, or confirm to display a manual CLI approval value. The extension never applies changes.
+- **Cancel Review** clears the output and invalidates pending results. Close any open diff tabs separately. Cancellation does not interrupt an already running synchronous index scan.
+
+This is a development extension. It reads saved files. Keep sensitive material out of inputs, repositories and output. No model service is required. The separate experiment uses `pnpm research:context PARENT VARIED` and accepts the saved context directory as a third argument for replay. See [Phase 8 results](Documentation/Tasks/Approved/PLATFORM-008.md).
+
 ## Remember project decisions
 
 Memory is off by default. Use a stable, cleared checkout with its own owner-controlled `.git` directory. Replace `./cleared-demo` and `build` with the selected checkout and symbol. List the available decisions first.

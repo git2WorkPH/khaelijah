@@ -96,7 +96,7 @@ export class CausalDecoder {
   }
   parameters(): readonly Parameter[] { return this.registry.parameters(); }
 
-  forward(batch: Batch, training = true, observe?: (weights:Float64Array)=>void): { logits: Float64Array; cache: object | null } {
+  forward(batch: Batch, training = true, observe?: (weights:Float64Array)=>void, capture?: (states:Float64Array)=>void): { logits: Float64Array; cache: object | null } {
     const { batchSize: b, sequenceLength: t } = batch, { width: d, heads: h } = this.config;
     if (!Number.isSafeInteger(b) || b < 1 || b > 32 || !Number.isSafeInteger(t) || t < 1 || t > this.config.context || batch.inputs.length !== b * t || batch.targets.length !== b * t || batch.targetMask.length !== b * t) throw new Error("Invalid batch shape.");
     if (batch.inputs.some((id) => id < 0 || id >= this.vocabularySize) || batch.targets.some((id) => id < 0 || id >= this.vocabularySize) || batch.targetMask.some((mask) => mask > 1)) throw new Error("Invalid batch values.");
@@ -151,7 +151,9 @@ export class CausalDecoder {
       const hidden = tape.op(relu(ff1.value), ff1), ff2 = linear(hidden, `${prefix}.ff2`);
       x = tape.op(add(x.value, ff2.value), x, ff2);
     }
-    const output = linear(norm(x, "final"), "vocabulary");
+    const final = norm(x, "final");
+    if(capture && !training)capture(final.value.data.slice());
+    const output = linear(final, "vocabulary");
     const handle = training ? {} : null;
     if (handle) this.cache.set(handle, { tape, output });
     return { logits: output.value.data.slice(), cache: handle };
