@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-006 handoff
+
+Implementation 1cb5a11 on task/platform-006-defensive-review targeting master. See [synthetic review and negation study](../Tasks/Approved/PLATFORM-006.md). Preserve unrelated app edits. Next PLATFORM-007. No promotion.
+
 ## PLATFORM-005 handoff
 
 Implementation 791c4ea on task/platform-005-controlled-patches targeting master. See [patch constraints and training controls](../Tasks/Approved/PLATFORM-005.md). Preserve unrelated local app changes. Next PLATFORM-006 defensive review. No promotion.
