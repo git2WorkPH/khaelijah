@@ -8,6 +8,7 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "repo:plan": "pnpm run build && node dist/app/plan.js",
     "repo:index": "pnpm run build && node dist/app/repo-index.js",
     "bridge:build": "pnpm run build && cd bridge && GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0 go build -trimpath -buildvcs=false -o ../dist/jc-rank .",
     "bridge:verify": "pnpm run bridge:build && (cd bridge && GOTOOLCHAIN=local GOPROXY=off go test ./...) && node dist/app/bridge.js",

@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-004 handoff
+
+Implementation 412bb58 on task/platform-004-planning targeting master. See [planning and copying results](../Tasks/Approved/PLATFORM-004.md). Preserve unrelated app changes. Next PLATFORM-005. No promotion.
+
 ## PLATFORM-003 handoff
 
 Implementation 1cd5613 on task/platform-003-local-index targeting master. See [repository index and pointer study](../Tasks/Approved/PLATFORM-003.md). Preserve unrelated app edits. Next PLATFORM-004. No promotion.
