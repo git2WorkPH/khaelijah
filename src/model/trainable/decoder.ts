@@ -1,4 +1,4 @@
-import { Matrix, type Kernel, add, addBias, embedding, layerNorm, maskedSoftmax, matmul, relu, scale, transpose } from "./operations.js";
+import { Matrix, rotary, type Kernel, add, addBias, embedding, layerNorm, maskedSoftmax, matmul, relu, scale, transpose } from "./operations.js";
 import { ParameterRegistry, SeededRandom, type Parameter } from "./parameters.js";
 import { BYTE_VOCABULARY_SIZE, PAD } from "./tokenizer.js";
 
@@ -9,6 +9,7 @@ export interface DecoderConfig {
   readonly heads: number;
   readonly feedForward: number;
   readonly seed: number;
+  readonly position?: "absolute" | "rope";
 }
 export const DEFAULT_DECODER_CONFIG: DecoderConfig = Object.freeze({ context: 64, width: 32, blocks: 2, heads: 4, feedForward: 128, seed: 11 });
 export interface Batch {
@@ -80,12 +81,18 @@ export class CausalDecoder {
       if (!Number.isSafeInteger(value) || value < 1) throw new Error("Invalid decoder configuration.");
     }
     if (config.width % config.heads !== 0 || config.context > 256 || config.width > 256 || config.blocks > 8 || config.feedForward > 1024) throw new Error("Unsupported decoder dimensions.");
+    if (config.position !== undefined && config.position !== "absolute" && config.position !== "rope") throw new Error("Unknown position scheme");
+    if (config.position === "rope" && (config.width/config.heads)%2) throw new Error("RoPE requires even head width");
     this.config = Object.freeze({ ...config });
     this.registry = new ParameterRegistry(new SeededRandom(config.seed));
     const weight = (name: string, rows: number, cols: number) => this.registry.create(name, [rows, cols]);
     const norm = (name: string) => { this.registry.create(`${name}.gain`, [1, config.width], "one"); this.registry.create(`${name}.bias`, [1, config.width], "zero"); };
     const linear = (name: string, input: number, output: number) => { weight(`${name}.weight`, input, output); this.registry.create(`${name}.bias`, [1, output], "zero"); };
-    weight("token", vocabularySize, config.width); weight("position", config.context, config.width);
+    weight("token", vocabularySize, config.width);
+    if (config.position === "rope") {
+      // Keep all shared weights aligned with the legacy absolute initialization.
+      for(let i=0;i<config.context*config.width;i++)this.registry.random.next();
+    } else weight("position", config.context, config.width);
     for (let i = 0; i < config.blocks; i++) {
       const prefix = `block.${i}`;
       norm(`${prefix}.norm1`); norm(`${prefix}.norm2`);
@@ -96,7 +103,7 @@ export class CausalDecoder {
   }
   parameters(): readonly Parameter[] { return this.registry.parameters(); }
 
-  forward(batch: Batch, training = true, observe?: (weights:Float64Array)=>void, capture?: (states:Float64Array)=>void): { logits: Float64Array; cache: object | null } {
+  forward(batch: Batch, training = true, observe?: (weights:Float64Array)=>void, capture?: (states:Float64Array)=>void, offset=0): { logits: Float64Array; cache: object | null } {
     const { batchSize: b, sequenceLength: t } = batch, { width: d, heads: h } = this.config;
     if (!Number.isSafeInteger(b) || b < 1 || b > 32 || !Number.isSafeInteger(t) || t < 1 || t > this.config.context || batch.inputs.length !== b * t || batch.targets.length !== b * t || batch.targetMask.length !== b * t) throw new Error("Invalid batch shape.");
     if (batch.inputs.some((id) => id < 0 || id >= this.vocabularySize) || batch.targets.some((id) => id < 0 || id >= this.vocabularySize) || batch.targetMask.some((mask) => mask > 1)) throw new Error("Invalid batch values.");
@@ -123,8 +130,13 @@ export class CausalDecoder {
       return tape.op(layerNorm(x.value, gain.value, bias.value), x, gain, bias);
     };
     const tokens = tape.op(embedding(p("token").value, [...batch.inputs]), p("token"));
-    const positions = tape.op(embedding(p("position").value, Array.from({ length: b * t }, (_, i) => i % t)), p("position"));
-    let x = tape.op(add(tokens.value, positions.value), tokens, positions);
+    if(!Number.isSafeInteger(offset)||offset<0||offset+t>this.config.context)throw new Error("Position outside context");
+    const rope=this.config.position==="rope";
+    let x=tokens;
+    if(!rope){
+      const positions = tape.op(embedding(p("position").value, Array.from({ length: b * t }, (_, i) => offset+i % t)), p("position"));
+      x = tape.op(add(tokens.value, positions.value), tokens, positions);
+    }
     for (let block = 0; block < this.config.blocks; block++) {
       const prefix = `block.${block}`, normalized = norm(x, `${prefix}.norm1`);
       const q = linear(normalized, `${prefix}.q`), k = linear(normalized, `${prefix}.k`), v = linear(normalized, `${prefix}.v`);
@@ -135,7 +147,8 @@ export class CausalDecoder {
         for (let head = 0; head < h; head++) {
           const indices = Array.from({ length: t * headWidth }, (_, i) => (sample * t + Math.floor(i / headWidth)) * d + head * headWidth + i % headWidth);
           const slice = (node: Node) => tape.op(gather(node.value, t, headWidth, indices), node);
-          const qh = slice(q), kh = slice(k), vh = slice(v);
+          const encode=(node:Node)=>rope?tape.op(rotary(node.value,offset),node):node;
+          const qh = encode(slice(q)), kh = encode(slice(k)), vh = slice(v);
           const kt = tape.op(transpose(kh.value), kh), scores = tape.op(matmul(qh.value, kt.value), qh, kt);
           const scaled = tape.op(scale(scores.value, 1 / Math.sqrt(headWidth)), scores);
           const probabilities = tape.op(maskedSoftmax(scaled.value, mask), scaled);
