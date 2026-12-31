@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 12 contrastive training
+
+[Training and comparison](../Tasks/Approved/PLATFORM-012.md). More complete pairs, lower overall accuracy. No promotion.
+
 ## Phase 11 temporal reasoning
 
 [Experiment and results](../Tasks/Approved/PLATFORM-011.md). Unseen wording improved on the sample, but event reversal accuracy regressed. Keep the current routes.
