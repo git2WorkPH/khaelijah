@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-019 handoff
+
+Completed on task/platform-019-relations from master. Implementation 3f1c0c5 verified. [Multi-task results](../Tasks/Approved/PLATFORM-019.md). Preserve unrelated edits. Next compare isolated relation training with matched replay. No promotion. Release remains blocked.
+
 ## PLATFORM-018 handoff
 
 Completed on task/platform-018-replay from master. Implementation 782f73e verified. [Nine trials and controls](../Tasks/Approved/PLATFORM-018.md). Preserve unrelated edits. Next broaden relations and validation. No promotion. Release remains blocked.

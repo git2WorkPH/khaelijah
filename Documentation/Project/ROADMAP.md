@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 19 multi-task replay
+
+[Three-seed results](../Tasks/Approved/PLATFORM-019.md). Spatial, stated cause and weight comparisons remain unreliable under wording changes. No promotion.
+
 ## Phase 18 mixed replay and retention
 
 [Runs and selection results](../Tasks/Approved/PLATFORM-018.md). Mixed replay improved joint accuracy to 61.6% while retaining 88.9% on new pairings with familiar wording. No promotion.
