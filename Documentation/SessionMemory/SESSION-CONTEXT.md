@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-012 handoff
+
+Completed on task/platform-012-contrast from master. Implementation 06b1612 verified. [Results](../Tasks/Approved/PLATFORM-012.md). Preserve unrelated edits. No promotion. Next compare matched training objectives with a loss guard. Release remains blocked.
+
 ## PLATFORM-011 handoff
 
 Completed on task/platform-011-temporal from master. Implementation d65082f passed both Node suites and Go integration. [Results and reproduction](../Tasks/Approved/PLATFORM-011.md). No promotion. Preserve unrelated working edits. Next evaluate contrastive pair training with new held-out cases. Release remains blocked.
