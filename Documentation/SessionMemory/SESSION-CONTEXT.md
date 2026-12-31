@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-018 handoff
+
+Completed on task/platform-018-replay from master. Implementation 782f73e verified. [Nine trials and controls](../Tasks/Approved/PLATFORM-018.md). Preserve unrelated edits. Next broaden relations and validation. No promotion. Release remains blocked.
+
 ## PLATFORM-017 handoff
 
 Completed on task/platform-017-paraphrases from master. Implementation 04152f8 verified. [Six trials and controls](../Tasks/Approved/PLATFORM-017.md). Preserve unrelated edits. Next evaluate mixed replay with retention checks. No promotion. Release remains blocked.

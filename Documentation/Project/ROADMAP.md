@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 18 mixed replay and retention
+
+[Runs and selection results](../Tasks/Approved/PLATFORM-018.md). Mixed replay improved joint accuracy to 61.6% while retaining 88.9% on new pairings with familiar wording. No promotion.
+
 ## Phase 17 paraphrase transfer
 
 [Matched results](../Tasks/Approved/PLATFORM-017.md). Hybrid joint accuracy improved to 57.9% while familiar wording regressed. No promotion.
