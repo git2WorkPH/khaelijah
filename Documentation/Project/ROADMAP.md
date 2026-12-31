@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 17 paraphrase transfer
+
+[Matched results](../Tasks/Approved/PLATFORM-017.md). Hybrid joint accuracy improved to 57.9% while familiar wording regressed. No promotion.
+
 ## Phase 16 compositional generalization
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-016.md). Hybrid reached 88.9% on unseen pairings with familiar questions. Changing the wording reduced accuracy sharply. No promotion.
