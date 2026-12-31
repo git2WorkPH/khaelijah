@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-014 handoff
+
+Completed on task/platform-014-rope from master. Implementation 305cf85 verified. [All 12 results](../Tasks/Approved/PLATFORM-014.md). No promotion. Preserve unrelated edits. Next check learning on tiny balanced reversal sets before scaling. Release remains blocked.
+
 ## PLATFORM-013 handoff
 
 Completed on task/platform-013-matched from master. Implementation 574cb51 verified. [Runs and diagnostics](../Tasks/Approved/PLATFORM-013.md). No promotion. Keep unrelated edits. Next compare position schemes with multiple seeds. Release remains blocked.
