@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 13 matched comparison
+
+[Experiment and position probes](../Tasks/Approved/PLATFORM-013.md). Contrastive training solved more reversal pairs, but two-link accuracy remained at chance. No promotion.
+
 ## Phase 12 contrastive training
 
 [Training and comparison](../Tasks/Approved/PLATFORM-012.md). More complete pairs, lower overall accuracy. No promotion.

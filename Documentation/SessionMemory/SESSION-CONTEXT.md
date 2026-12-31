@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-013 handoff
+
+Completed on task/platform-013-matched from master. Implementation 574cb51 verified. [Runs and diagnostics](../Tasks/Approved/PLATFORM-013.md). No promotion. Keep unrelated edits. Next compare position schemes with multiple seeds. Release remains blocked.
+
 ## PLATFORM-012 handoff
 
 Completed on task/platform-012-contrast from master. Implementation 06b1612 verified. [Results](../Tasks/Approved/PLATFORM-012.md). Preserve unrelated edits. No promotion. Next compare matched training objectives with a loss guard. Release remains blocked.

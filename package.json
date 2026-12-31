@@ -45,6 +45,8 @@
     "research:temporal-eval": "pnpm run build && node --experimental-ffi dist/app/temporal-eval.js",
     "research:contrast": "pnpm run build && node --experimental-ffi dist/app/contrast.js",
     "research:contrast-eval": "pnpm run build && node --experimental-ffi dist/app/contrast-eval.js",
+    "research:matched": "pnpm run build && node --experimental-ffi dist/app/matched.js",
+    "research:matched-eval": "pnpm run build && node --experimental-ffi dist/app/matched-eval.js",
     "model:route": "pnpm run build && node --experimental-ffi dist/app/route.js",
     "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
