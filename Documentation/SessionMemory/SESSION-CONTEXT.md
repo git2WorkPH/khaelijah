@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-015 handoff
+
+Completed on task/platform-015-memorization from master. Implementation 3bf1697 verified. [Results](../Tasks/Approved/PLATFORM-015.md). Preserve unrelated edits. Next train both query targets per sequence and hold out combinations. No promotion. Release remains blocked.
+
 ## PLATFORM-014 handoff
 
 Completed on task/platform-014-rope from master. Implementation 305cf85 verified. [All 12 results](../Tasks/Approved/PLATFORM-014.md). No promotion. Preserve unrelated edits. Next check learning on tiny balanced reversal sets before scaling. Release remains blocked.

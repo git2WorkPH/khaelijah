@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 15 memorization and tokenization
+
+[Results and diagnostics](../Tasks/Approved/PLATFORM-015.md). Perfect tiny-set recall, 92/192 on unseen combinations. No promotion.
+
 ## Phase 14 rotary positions and depth
 
 [Multi-seed comparison](../Tasks/Approved/PLATFORM-014.md). Rotary attention eliminated uniform offset flips. Two-link accuracy remained near chance. No promotion.
