@@ -57,6 +57,8 @@
     "research:paraphrases-eval": "pnpm run build && node --experimental-ffi dist/app/paraphrases-eval.js",
     "research:replay-mix": "pnpm run build && node --experimental-ffi dist/app/replay.js",
     "research:replay-eval": "pnpm run build && node --experimental-ffi dist/app/replay-eval.js",
+    "research:multitask": "pnpm run build && node --experimental-ffi dist/app/multitask.js",
+    "research:multitask-eval": "pnpm run build && node --experimental-ffi dist/app/multitask-eval.js",
     "model:route": "pnpm run build && node --experimental-ffi dist/app/route.js",
     "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
