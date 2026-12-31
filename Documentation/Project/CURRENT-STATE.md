@@ -1,0 +1,29 @@
+# What JC-Model can do after Phase 20
+
+JC-Model is a local engineering prototype. You can use it to retrieve reviewed information, plan a change and try narrow coding exercises. A dependable coworker that takes an unfamiliar development request through implementation and testing is still a long-term goal.
+
+## Try it in five minutes
+
+From the repository with dependencies installed, run the offline example.
+
+```sh
+pnpm demo "Plan request input validation for a TypeScript API"
+```
+
+Inspect the quotations and proposed steps. This exercises local retrieval. For the development extension, follow [Review a project in VS Code](../../README.md#review-a-project-in-vs-code). For a generated TypeScript draft, use [the local coworker](../../README.md#two-local-ai-tracks) with the pinned Qwen model. That is a separate model from the one being trained here.
+
+## What works and what remains
+
+| Goal | Available now | Missing evidence or capability |
+| --- | --- | --- |
+| Keep knowledge current | Review eligible pages, ingest into SQLite, refresh and query with citations | Continuous updates and broad licensed GitHub ingestion. Retrieval does not update weights. |
+| Build software together | Index a local repository, plan a change, preview controlled patches and generate narrow function drafts with local Qwen | Demonstrated completion of unfamiliar multi-file requests with tests, review and rollback |
+| Train our own model | TypeScript Transformer, local checkpoints, controlled learning experiments and retention checks | Reliable open-ended English, code generation and reasoning beyond synthetic templates |
+| Assist with security | Trace supplied fictional findings to evidence and review remediation | Live application assessment and independent security sign-off. The pilot cannot establish that an application is secure. |
+| Research medical topics | Generic building blocks for source review and retrieval | A reviewed medical corpus, domain evaluation and qualified oversight. No clinical use. |
+
+## How to judge progress
+
+The phase number counts experiments and engineering tasks. It cannot give a meaningful completion percentage. Phase 20 measures how task scheduling affects simple yes/no relations. It does not measure code generation. See [the experiment](../Tasks/Approved/PLATFORM-020.md) and [roadmap](ROADMAP.md).
+
+For the coworker goal, the next useful test is a set of small, unfamiliar changes in disposable projects. Give each model the same requirements and reviewed context. Score passing hidden tests, unintended changes, citation accuracy and rollback separately. Compare the existing local coworker and the custom model, recording any human edits. That would measure the gap to useful software work directly.

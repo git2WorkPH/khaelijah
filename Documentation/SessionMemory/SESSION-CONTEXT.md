@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-020 handoff
+
+Completed on task/platform-020-interference from master. Implementation 7884f92 verified. [Results](../Tasks/Approved/PLATFORM-020.md) and [project state](../Project/CURRENT-STATE.md). Preserve unrelated edits. Next measure held-out coding tasks and diagnose basic relation learning. No promotion. Release remains blocked.
+
 ## PLATFORM-019 handoff
 
 Completed on task/platform-019-relations from master. Implementation 3f1c0c5 verified. [Multi-task results](../Tasks/Approved/PLATFORM-019.md). Preserve unrelated edits. Next compare isolated relation training with matched replay. No promotion. Release remains blocked.
