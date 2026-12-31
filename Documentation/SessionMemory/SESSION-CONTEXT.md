@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-017 handoff
+
+Completed on task/platform-017-paraphrases from master. Implementation 04152f8 verified. [Six trials and controls](../Tasks/Approved/PLATFORM-017.md). Preserve unrelated edits. Next evaluate mixed replay with retention checks. No promotion. Release remains blocked.
+
 ## PLATFORM-016 handoff
 
 Completed on task/platform-016-composition from master. Implementation e09af67 verified. [Six trials](../Tasks/Approved/PLATFORM-016.md). Preserve unrelated edits. Next train on varied question forms and reserve wording families for evaluation. No promotion. Release remains blocked.
