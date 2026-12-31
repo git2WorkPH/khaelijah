@@ -51,6 +51,8 @@
     "research:architecture-eval": "pnpm run build && node --experimental-ffi dist/app/architecture-eval.js",
     "research:memorization": "pnpm run build && node --experimental-ffi dist/app/memorization.js",
     "research:memorization-eval": "pnpm run build && node --experimental-ffi dist/app/memorization-eval.js",
+    "research:composition": "pnpm run build && node --experimental-ffi dist/app/composition.js",
+    "research:composition-eval": "pnpm run build && node --experimental-ffi dist/app/composition-eval.js",
     "model:route": "pnpm run build && node --experimental-ffi dist/app/route.js",
     "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
