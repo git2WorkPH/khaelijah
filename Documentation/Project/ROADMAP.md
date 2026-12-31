@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 14 rotary positions and depth
+
+[Multi-seed comparison](../Tasks/Approved/PLATFORM-014.md). Rotary attention eliminated uniform offset flips. Two-link accuracy remained near chance. No promotion.
+
 ## Phase 13 matched comparison
 
 [Experiment and position probes](../Tasks/Approved/PLATFORM-013.md). Contrastive training solved more reversal pairs, but two-link accuracy remained at chance. No promotion.

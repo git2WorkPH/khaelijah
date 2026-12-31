@@ -173,3 +173,22 @@ export function layerNorm(input: Matrix, gamma: Matrix, beta: Matrix, epsilon = 
     return [dx, dg, db];
   });
 }
+
+/** Adjacent-channel rotary encoding for one head. The transpose rotates backwards. */
+export function rotary(input:Matrix,offset=0):Kernel{
+  if(input.cols%2||!Number.isSafeInteger(offset)||offset<0)throw new Error("Invalid rotary dimensions or offset");
+  function rotate(x:Matrix,direction:number){
+    const out=new Matrix(x.rows,x.cols);
+    for(let col=0;col<x.cols;col+=2){
+      const frequency=10000**(-col/x.cols);
+      for(let row=0;row<x.rows;row++){
+        const angle=(row+offset)*frequency,c=Math.cos(angle),s=direction*Math.sin(angle);
+        const i=row*x.cols+col,a=x.data[i]!,b=x.data[i+1]!;
+        out.data[i]=a*c-b*s;
+        out.data[i+1]=a*s+b*c;
+      }
+    }
+    return out;
+  }
+  return kernel(rotate(input,1),g=>[rotate(g,-1)]);
+}

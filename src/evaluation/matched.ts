@@ -26,8 +26,7 @@ export function shifted<T>(table:Float64Array,width:number,run:()=>T){
   }finally{table.set(original);}
 }
 export function investigate(s:State){
-  const table=s.model.parameters().find(p=>p.name==="position")!.values;
-  const {width,context}=s.model.config;
+  const {context}=s.model.config;
   const cache=new Map<string,string>();
   const predict=(q:string)=>{
     if(!cache.has(q))cache.set(q,normalize(complete(s,q)));
@@ -45,16 +44,16 @@ export function investigate(s:State){
   }
   // Compare first answer-token preferences, avoiding generation-length confounds.
   const yes=s.lex.encode("yes")[0]!,no=s.lex.encode("no")[0]!;
-  function prefersYes(q:string){
+  function prefersYes(q:string,position:number){
     const inputs=Int32Array.from([BOS,...s.lex.encode(q+" ")]),n=inputs.length;
     const {logits}=s.model.forward({inputs,targets:new Int32Array(n),targetMask:new Uint8Array(n),
-      batchSize:1,sequenceLength:n},false);
+      batchSize:1,sequenceLength:n},false,undefined,undefined,position);
     const offset=logits.length-s.model.vocabularySize;
     if(!logits.every(Number.isFinite))throw new Error("Invalid probe");
     return logits[offset+yes]!>logits[offset+no]!;
   }
-  const before=prompts.map(prefersYes);
-  const after=shifted(table,width,()=>prompts.map(prefersYes));
+  const before=prompts.map(q=>prefersYes(q,0));
+  const after=prompts.map(q=>prefersYes(q,1));
   const changed=after.filter((v,i)=>v!==before[i]).length;
   return {order,questions,chain,retention:{order:retention("order"),state:retention("state"),effect:retention("effect")},
     longest,reordered,changed};
