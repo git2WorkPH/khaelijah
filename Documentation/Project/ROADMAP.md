@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 20 task interference
+
+[Current capabilities and gaps](CURRENT-STATE.md) and [comparison across three seeds](../Tasks/Approved/PLATFORM-020.md). Progressive scored 54.2% on held-out pairings. No promotion.
+
 ## Phase 19 multi-task replay
 
 [Three-seed results](../Tasks/Approved/PLATFORM-019.md). Spatial, stated cause and weight comparisons remain unreliable under wording changes. No promotion.
