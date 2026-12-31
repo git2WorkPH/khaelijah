@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-016 handoff
+
+Completed on task/platform-016-composition from master. Implementation e09af67 verified. [Six trials](../Tasks/Approved/PLATFORM-016.md). Preserve unrelated edits. Next train on varied question forms and reserve wording families for evaluation. No promotion. Release remains blocked.
+
 ## PLATFORM-015 handoff
 
 Completed on task/platform-015-memorization from master. Implementation 3bf1697 verified. [Results](../Tasks/Approved/PLATFORM-015.md). Preserve unrelated edits. Next train both query targets per sequence and hold out combinations. No promotion. Release remains blocked.

@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 16 compositional generalization
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-016.md). Hybrid reached 88.9% on unseen pairings with familiar questions. Changing the wording reduced accuracy sharply. No promotion.
+
 ## Phase 15 memorization and tokenization
 
 [Results and diagnostics](../Tasks/Approved/PLATFORM-015.md). Perfect tiny-set recall, 92/192 on unseen combinations. No promotion.
