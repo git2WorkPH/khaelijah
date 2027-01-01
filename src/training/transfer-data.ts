@@ -48,3 +48,7 @@ export const groups={
   digits:Array.from({length:10},(_,i)=>single(i,961+i,-1)),
   sequence:Array.from({length:8},(_,i)=>compound(i%4,991+i,i>=4))
 };
+
+// Recovery keeps the two-digit distribution while training new wordings.
+export const recovery=examples.filter(r=>r.n<100);
+for(let n=10;n<=64;n++)for(let i=0;i<20;i++)recovery.push(row(i,n,"x",-1));

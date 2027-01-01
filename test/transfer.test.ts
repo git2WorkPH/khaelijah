@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {rank} from "../dist/training/transfer.js";
-import {examples,groups} from "../dist/training/transfer-data.js";
+import {examples,groups,recovery} from "../dist/training/transfer-data.js";
 import {training,validation} from "../dist/training/diverse-data.js";
 import {rows,devRows} from "../dist/training/copy-data.js";
 import {paired,combinations} from "../dist/evaluation/diverse-tasks.js";
@@ -13,14 +13,15 @@ import {parse} from "../dist/evaluation/code-grade.js";
 test("generation selection and prior benchmark prompts remain isolated",()=>{
   assert.equal(checkpointHash(groups),"c2a480d246323d5b104eca7dfdcd30a658edda4c17484defd7a9a244f2c44e1a");
   const held=Object.values(groups).flat();
-  const seen=[...training,...validation,...rows,...devRows,...examples];
+  const seen=[...training,...validation,...rows,...devRows,...examples,...recovery];
   const frozen=new Set([...paired.flatMap(t=>[t.known,t.novel]),...combinations.map(t=>t.task.prompt),
     ...probes.flatMap(p=>Object.values(p).map(r=>r.prompt))]);
+  assert.equal(recovery.length,2060);
   assert.equal(frozen.size,120);
   assert.equal(new Set(examples.map(r=>r.prompt)).size,1920);
   assert.equal(new Set(held.map(r=>r.prompt)).size,58);
   for(const r of held)assert.ok(!seen.some(t=>t.prompt===r.prompt||t.answer===r.answer));
-  for(const r of [...examples,...held])assert.ok(!frozen.has(r.prompt));
+  for(const r of [...examples,...recovery,...held])assert.ok(!frozen.has(r.prompt));
 });
 test("all references compile and composed operations handle boundaries",()=>{
   const all=[...examples,...Object.values(groups).flat()];
