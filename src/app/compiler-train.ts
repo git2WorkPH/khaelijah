@@ -6,9 +6,10 @@ import { saveApple } from "../training/apple-state.js";
 
 const start = performance.now();
 await enableAccelerate();
-const s=setup(process.argv.slice(2)),root=mkdtempSync("data/compiler-");
+const args=process.argv.slice(2),expanded=args[14]?.startsWith("data/panel-");
+const s=setup(args,expanded),root=mkdtempSync("data/compiler-");
 console.log(root,s.identity,s.training.length,s.validation.length);
-for (let epoch = 0; epoch <= 2; epoch++) {
+for (let epoch = 0; epoch <= (expanded?3:2); epoch++) {
   if (epoch) {
     const maxMilliseconds = 7140000 - (performance.now() - start);
     if (maxMilliseconds <= 0) throw new Error("Run timed out");
@@ -20,7 +21,7 @@ for (let epoch = 0; epoch <= 2; epoch++) {
     if (result.stopReason !== "max_steps") throw new Error("Incomplete run");
   }
   const {counts,loss}=assess(s);
-  const score=rank(counts,loss);
+  const score=rank(counts,loss,expanded?s.probes.length:8);
   if(score<s.best){
     s.best=score;s.anchor=loss;
     saveApple(root,s,"best");

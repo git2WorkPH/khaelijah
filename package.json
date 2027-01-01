@@ -63,6 +63,7 @@
     "research:interference-eval": "pnpm run build && node --experimental-ffi dist/app/interference-eval.js",
     "research:code-train": "pnpm run build && node --experimental-ffi dist/app/code-train.js",
     "jc:draft": "pnpm run build && node --experimental-ffi dist/app/jc-draft.js",
+    "research:panel": "pnpm run build && node dist/app/panel.js",
     "research:quality-review": "pnpm run build && node dist/app/quality-review.js",
     "research:compiler-train": "pnpm run build && node --experimental-ffi dist/app/compiler-train.js",
     "research:compiler-bench": "pnpm run build && node --experimental-ffi dist/app/compiler-bench.js",
