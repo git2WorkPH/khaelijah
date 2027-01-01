@@ -28,10 +28,31 @@ function report(){
     unseenCodes:expanded?measure(held.slice(2)):undefined,
     fresh:expanded?measure(s.probes.map(r=>({...r,prompt:"TS function f(x:number). determine if x denotes "+r.label+" ("+r.rule+")."}))):undefined};
 }
-console.log(JSON.stringify({parent:report()}));
+const weights=s.model.parameters().map(p=>p.values);
+const baseline=weights.map(w=>w.slice());
+const parentReport=report();
 loadApple(root,s,"best");
 const {loss,counts}=assess(s);
 if(Math.abs(rank(counts,loss,expanded?s.probes.length:8)-s.best)>1e-7||Math.abs(loss-s.anchor)>1e-7)throw new Error("Checkpoint mismatch");
+// Select the blend on validation before scoring any trained candidate on final tests.
+let fraction=0,minimum=s.best;
+function blend(amount:number){
+  loadApple(root!,s,"latest");
+  weights.forEach((w,i)=>{
+    for(let j=0;j<w.length;j++)w[j]=baseline[i]![j]!*(1-amount)+w[j]!*amount;
+  });
+}
+if(expanded){
+  for(const amount of [0.25,0.5,0.75]){
+    blend(amount);
+    const metrics=assess(s);
+    const value=rank(metrics.counts,metrics.loss,s.probes.length);
+    console.log(JSON.stringify({amount,metrics,eligible:Number.isFinite(value)}));
+    if(value<minimum){minimum=value;fraction=amount;}
+  }
+  loadApple(root,s,"best");
+}
+console.log(JSON.stringify({parent:parentReport}));
 console.log(JSON.stringify({step:s.optimizer.step,counts,result:report()}));
 console.log(JSON.stringify(evaluate(predict)));
 benchmark(s,false);
@@ -45,4 +66,11 @@ if(expanded){
     console.log(JSON.stringify(evaluate(predict)));
     benchmark(s,false);
   }
+}
+
+if(fraction){
+  blend(fraction);
+  console.log(JSON.stringify({fraction,sourceStep:s.optimizer.step,result:report()}));
+  console.log(JSON.stringify(evaluate(predict)));
+  benchmark(s,false);
 }
