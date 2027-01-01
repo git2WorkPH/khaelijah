@@ -47,3 +47,17 @@ test("a complete operation and familiar retention are both required",()=>{
   assert.ok(rank([19,1,0,1],8)<rank([19,0,0,1],0.01));
   assert.throws(()=>rank([20,26,10,6],1));
 });
+
+import {draft} from "../dist/evaluation/local-draft.js";
+test("local drafting preserves raw mistakes, distinguishes compilation and truncation",()=>{
+  const wrong="function f(x:number){return x-5;}";
+  const result=draft("add 5 to x",q=>{
+    assert.equal(q,"TS function f(x:number). add 5 to x.");
+    return wrong;
+  });
+  assert.equal(result.answer,wrong);
+  assert.match(result.status,/unverified/);
+  assert.equal(draft("test",()=>"function f(").status,"Compilation failed");
+  assert.equal(draft("test",()=>null).answer,null);
+  assert.throws(()=>draft("\n",()=>assert.fail()));
+});

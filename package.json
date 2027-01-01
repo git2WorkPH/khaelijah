@@ -62,6 +62,7 @@
     "research:interference": "pnpm run build && node --experimental-ffi dist/app/interference.js",
     "research:interference-eval": "pnpm run build && node --experimental-ffi dist/app/interference-eval.js",
     "research:code-train": "pnpm run build && node --experimental-ffi dist/app/code-train.js",
+    "jc:draft": "pnpm run build && node --experimental-ffi dist/app/jc-draft.js",
     "research:length-train": "pnpm run build && node --experimental-ffi dist/app/length-train.js",
     "research:length-bench": "pnpm run build && node --experimental-ffi dist/app/length-bench.js",
     "research:transfer-train": "pnpm run build && node --experimental-ffi dist/app/transfer-train.js",
