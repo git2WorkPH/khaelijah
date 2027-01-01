@@ -38,7 +38,7 @@ export function rank(counts:number[],loss:number){
   if(counts[0]!<19||counts[3]===0)return Infinity;
   return sizes.reduce((sum,n,i)=>sum+n-counts[i]!,0)+loss/(1+loss);
 }
-export function assess(s:ReturnType<typeof setup>){
+export function assess(s:Parameters<typeof generate>[0]){
   const predict=(q:string)=>generate(s,q,96);
   const counts=[groups.familiar,dev.copy,dev.semantic].map(g=>g.filter(r=>match(predict(r.prompt),r.answer)==="match").length);
   counts.push(dev.operations.filter(r=>score(r.task,predict(r.prompt)).status==="pass").length);

@@ -26,7 +26,7 @@ test("session follow-ups and checks use only the current request and draft",asyn
   await turn("use 42 instead");
   assert.equal(prompts[1],"TS function f(x:number). add 42 to x.");
   assert.match((await turn("/check 0=42 -2=40"))[0]!,/pass.*2\/2/);
-  assert.match((await turn("/check 0=44"))[0]!,/wrong/);
+  assert.match((await turn("/check 0=44"))[0]!,/Conflicting/);
   await turn("multiply by 6 then add 2");
   assert.match((await turn("use 7 instead"))[0]!,/Restate/);
   await turn("/reset");
