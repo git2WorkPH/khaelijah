@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {tasks,digest} from "../dist/evaluation/code-tasks.js";
+import {tasks,digest,formatTasks,formatDigest} from "../dist/evaluation/code-tasks.js";
 import {grade,parse} from "../dist/evaluation/code-grade.js";
 import {corpus,dev} from "../dist/training/codebench.js";
 
@@ -56,4 +56,19 @@ test("loopback adapter sends only fixed prompts and rejects missing weights or w
   await assert.rejects(reference(0,async url=>String(url).endsWith("tags")?Response.json(tags):new Response(null,{status:400})));
   await assert.rejects(reference(0,async()=>Response.json({models:[]})));
   await assert.rejects(reference(12,send));
+});
+
+test("diagnostic changes only the instruction and reports truncation separately",async()=>{
+  assert.equal(formatDigest,"092ccc647818eb2a29df5d6177c92ed5459a99f45222779074619f7cb41cebb7");
+  for(const [i,t] of formatTasks.entries()){
+    assert.equal(t.prompt.split("x:number. ")[1],tasks[i]!.prompt.split("x: number. ")[1]);
+    assert.deepEqual(t.cases,tasks[i]!.cases);
+  }
+  const model="qwen2.5:7b";
+  const answer=await reference(0,async(url,init)=>{
+    if(String(url).endsWith("tags"))return Response.json({models:[{name:model,digest:"845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"}]});
+    assert.equal(JSON.parse(String(init?.body)).prompt,formatTasks[0]!.prompt);
+    return Response.json({model,done:true,done_reason:"length",response:"x"});
+  },true);
+  assert.equal(answer,null);
 });

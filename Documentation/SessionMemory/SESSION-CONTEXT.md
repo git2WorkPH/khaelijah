@@ -2,7 +2,7 @@
 
 ## PLATFORM-021 handoff
 
-In progress on task/platform-021-codebench from master. [Custom results and reproduction](../Tasks/Approved/PLATFORM-021.md). Both JC checkpoints scored 0/12. Local Qwen weight layer missing. Pending model restoration approval and live reference score before merge and push. Preserve unrelated edits.
+Completed on task/platform-021-codebench from master. [Verified comparison and reproduction](../Tasks/Approved/PLATFORM-021.md). Qwen weights verified. All models 0/12 on the original screen, with all Qwen outputs truncated. Separate format diagnostic Qwen 1/12 and JC 0/12. Next evaluate format and correctness independently. Preserve unrelated edits. No promotion.
 
 ## PLATFORM-020 handoff
 

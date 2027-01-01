@@ -23,3 +23,8 @@ export const tasks=[
   task("refactor","Replace x<0 ? -x : x with a Math call",x=>Math.abs(x))
 ];
 export const digest=checkpointHash(tasks);
+
+// Separate post-hoc format diagnostic. Do not change the frozen primary prompts.
+export const formatTasks=tasks.map(t=>({...t,prompt:t.prompt.replace(prompt("").slice(0,-1),
+  "TS expression. No prose/fences. x:number. ")}));
+export const formatDigest=checkpointHash(formatTasks);

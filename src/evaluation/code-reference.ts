@@ -1,7 +1,7 @@
-import {tasks} from "./code-tasks.js";
+import {tasks,formatTasks} from "./code-tasks.js";
 
-export async function reference(index:number,send:typeof fetch=fetch){
-  const prompt=tasks[index]?.prompt,last=index===tasks.length-1;
+export async function reference(index:number,send:typeof fetch=fetch,format=false){
+  const prompt=(format?formatTasks:tasks)[index]?.prompt,last=index===tasks.length-1;
   if(!prompt)throw new Error("Invalid task");
   const url="http://127.0.0.1:11593/api/",model="qwen2.5:7b";
   const tags=await send(url+"tags",{redirect:"error",signal:AbortSignal.timeout(5000)});
@@ -12,7 +12,7 @@ export async function reference(index:number,send:typeof fetch=fetch){
   if(!r.ok)throw new Error();
   const body=await r.json() as {model:string;done:boolean;done_reason:string;response:string};
   if(body.model!==model||!body.done||typeof body.response!=="string")throw new Error();
-  if(body.done_reason==="length")return "";
+  if(body.done_reason==="length")return null;
   if(body.done_reason!=="stop")throw new Error();
   return body.response;
 }

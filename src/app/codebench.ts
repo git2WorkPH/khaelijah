@@ -6,11 +6,12 @@ import {build} from "../training/codebench.js";
 import {loadApple} from "../training/apple-state.js";
 import {context,size} from "../training/prose.js";
 import {evaluateLoss} from "../training/trainer.js";
-import {tasks,digest} from "../evaluation/code-tasks.js";
+import {tasks,digest,formatTasks,formatDigest} from "../evaluation/code-tasks.js";
 import {grade} from "../evaluation/code-grade.js";
 
 function generate(s:ReturnType<typeof build>,prompt:string){
   const ids=[BOS,...s.lex.encode(prompt)];
+  if(ids.length>=context)throw new Error("Prompt exceeds context");
   let answer="";
   for(let i=0;i<64;i++){
     const inputs=Int32Array.from(ids.slice(-context)),n=inputs.length;
@@ -22,17 +23,23 @@ function generate(s:ReturnType<typeof build>,prompt:string){
     answer+=s.lex.piece(best);
     ids.push(best);
   }
-  return "";
+  return null;
 }
-async function benchmark(model:string,step:number|null,predict:(q:string,index:number)=>string|Promise<string>){
+const args=process.argv.slice(2);
+const format=args[0]==="--format-check";
+if(format)args.shift();
+async function benchmark(model:string,step:number|null,predict:(q:string,index:number)=>string|null|Promise<string|null>){
   const results=[];
-  for(const [i,t] of tasks.entries())results.push(grade(t,await predict(t.prompt,i)));
-  console.log(JSON.stringify({model,step,digest,passed:results.filter(r=>r.status==="pass").length,results}));
+  for(const [i,t] of (format?formatTasks:tasks).entries()){
+    const answer=await predict(t.prompt,i);
+    results.push(answer===null?{id:t.id,status:"truncated",hits:0}:grade(t,answer));
+  }
+  console.log(JSON.stringify({model,step,digest:format?formatDigest:digest,passed:results.filter(r=>r.status==="pass").length,results}));
 }
 async function run(){
-  const [first,replay,root]=process.argv.slice(2);
-  if(first==="reference"&&process.argv.length===3)return benchmark("qwen2.5:7b",null,(_,i)=>reference(i));
-  if(!first||!replay||!root||process.argv.length!==5||!/^data\/codebench-[a-zA-Z0-9]{6}$/.test(root)||!lstatSync(root).isDirectory())throw new Error();
+  const [first,replay,root]=args;
+  if(first==="reference"&&args.length===1)return benchmark("qwen2.5:7b",null,(_,i)=>reference(i,fetch,format));
+  if(!first||!replay||!root||args.length!==3||!/^data\/codebench-[a-zA-Z0-9]{6}$/.test(root)||!lstatSync(root).isDirectory())throw new Error();
   await enableAccelerate();
   const s=build(first,replay);
   await benchmark("jc-parent",0,q=>generate(s,q));
