@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## PLATFORM-021 handoff
+
+Completed on task/platform-021-codebench from master. [Verified comparison and reproduction](../Tasks/Approved/PLATFORM-021.md). Qwen weights verified. All models 0/12 on the original screen, with all Qwen outputs truncated. Separate format diagnostic Qwen 1/12 and JC 0/12. Next evaluate format and correctness independently. Preserve unrelated edits. No promotion.
+
 ## PLATFORM-020 handoff
 
 Completed on task/platform-020-interference from master. Implementation 7884f92 verified. [Results](../Tasks/Approved/PLATFORM-020.md) and [project state](../Project/CURRENT-STATE.md). Preserve unrelated edits. Next measure held-out coding tasks and diagnose basic relation learning. No promotion. Release remains blocked.

@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 21 TypeScript expression benchmark
+
+[Offline comparison and limitations](../Tasks/Approved/PLATFORM-021.md). All primary Qwen responses hit the token limit. Neither JC checkpoint passed a task. No promotion.
+
 ## Phase 20 task interference
 
 [Current capabilities and gaps](CURRENT-STATE.md) and [comparison across three seeds](../Tasks/Approved/PLATFORM-020.md). Progressive scored 54.2% on held-out pairings. No promotion.

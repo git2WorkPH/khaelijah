@@ -61,6 +61,8 @@
     "research:multitask-eval": "pnpm run build && node --experimental-ffi dist/app/multitask-eval.js",
     "research:interference": "pnpm run build && node --experimental-ffi dist/app/interference.js",
     "research:interference-eval": "pnpm run build && node --experimental-ffi dist/app/interference-eval.js",
+    "research:code-train": "pnpm run build && node --experimental-ffi dist/app/code-train.js",
+    "research:codebench": "pnpm run build && node --experimental-ffi dist/app/codebench.js",
     "model:route": "pnpm run build && node --experimental-ffi dist/app/route.js",
     "research:compare": "pnpm run build && node dist/app/scale-eval.js",
     "research:replay": "pnpm run build && node dist/app/reading-eval.js",
