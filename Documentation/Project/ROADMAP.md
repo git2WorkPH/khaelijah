@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 24 TypeScript generalization
+
+[Dataset, reproduction and results](../Tasks/Approved/PLATFORM-024.md). After training, 44 of 60 answers compiled, up from one. No complete combined task passed. Test number copying and paraphrase transfer next. No promotion.
+
 ## Phase 23 tokenization and context
 
 [Training walkthrough and comparison](../Tasks/Approved/PLATFORM-023.md). The sample shrank from 33 tokens to 16. All four configurations passed 0/12 ordinary tasks. No promotion. Next investigate diverse functions and longer examples with independent tests.
