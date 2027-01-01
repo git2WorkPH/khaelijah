@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 32 compiler transfer and local reviewer comparison
+
+[Verified results and reproduction](../Tasks/Approved/PLATFORM-032.md). The blend passed 1/4 unseen functions and retained 19/20 familiar tasks. Keep Phase 30 as default. Next balance the predicate families across seeds.
+
 ## Phase 31 reviewed TypeScript compiler material
 
 [Review and training results](../Tasks/Approved/PLATFORM-031.md). The experimental model passed 8/8 training prompts but 0/8 new wordings and 0/2 unseen functions. Phase 30 remains the local default.
