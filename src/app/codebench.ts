@@ -1,30 +1,13 @@
+import {generate} from "../evaluation/code-generate.js";
 import {reference} from "../evaluation/code-reference.js";
 import {lstatSync} from "node:fs";
 import {enableAccelerate} from "../model/trainable/accelerate.js";
-import {BOS,EOS} from "../model/trainable/tokenizer.js";
 import {build} from "../training/codebench.js";
 import {loadApple} from "../training/apple-state.js";
-import {context,size} from "../training/prose.js";
 import {evaluateLoss} from "../training/trainer.js";
 import {tasks,digest,formatTasks,formatDigest} from "../evaluation/code-tasks.js";
 import {grade} from "../evaluation/code-grade.js";
 
-function generate(s:ReturnType<typeof build>,prompt:string){
-  const ids=[BOS,...s.lex.encode(prompt)];
-  if(ids.length>=context)throw new Error("Prompt exceeds context");
-  let answer="";
-  for(let i=0;i<64;i++){
-    const inputs=Int32Array.from(ids.slice(-context)),n=inputs.length;
-    const logits=s.model.forward({inputs,targets:new Int32Array(n),targetMask:new Uint8Array(n),batchSize:1,sequenceLength:n},false).logits.slice(-size);
-    if(!logits.every(Number.isFinite))throw new Error();
-    let best=EOS;
-    for(let j=32;j<size;j++)if((j<=126||j>=259&&j<259+s.lex.words.length)&&logits[j]!>logits[best]!)best=j;
-    if(best===EOS)return answer;
-    answer+=s.lex.piece(best);
-    ids.push(best);
-  }
-  return null;
-}
 const args=process.argv.slice(2);
 const format=args[0]==="--format-check";
 if(format)args.shift();
