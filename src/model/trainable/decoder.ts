@@ -13,6 +13,8 @@ export interface DecoderConfig {
 }
 export const DEFAULT_DECODER_CONFIG: DecoderConfig = Object.freeze({ context: 64, width: 32, blocks: 2, heads: 4, feedForward: 128, seed: 11 });
 export interface Batch {
+  /** Optional teacher alignments for head zero of the final block, single sample only. */
+  readonly copyPairs?: readonly (readonly [number,number])[];
   readonly inputs: Int32Array;
   readonly targets: Int32Array;
   readonly targetMask: Uint8Array;
@@ -152,6 +154,21 @@ export class CausalDecoder {
           const kt = tape.op(transpose(kh.value), kh), scores = tape.op(matmul(qh.value, kt.value), qh, kt);
           const scaled = tape.op(scale(scores.value, 1 / Math.sqrt(headWidth)), scores);
           const probabilities = tape.op(maskedSoftmax(scaled.value, mask), scaled);
+          // Add the gradient of 0.2 * mean(-log attention[query,source]).
+          // The forward path stays unchanged, including during free generation.
+          const pairs=batch.copyPairs;
+          if(training && pairs?.length && block===this.config.blocks-1 && head===0){
+            if(b!==1||pairs.length>t)throw new Error("Invalid copy batch");
+            for(const [query,source] of pairs){
+              if(!Number.isInteger(query)||!Number.isInteger(source)||source<0||source>query||query>=t||
+                !batch.targetMask[query]||batch.inputs[source]===PAD||batch.inputs[source]!==batch.targets[query])
+                throw new Error("Invalid copy alignment");
+              for(let j=0;j<=query;j++){
+                const i=query*t+j;
+                scaled.gradient.data[i]=scaled.gradient.data[i]!+0.2*(probabilities.value.data[i]!-(j===source?1:0))/pairs.length;
+              }
+            }
+          }
           if(observe && !training)observe(probabilities.value.data.slice(-t));
           heads.push(tape.op(matmul(probabilities.value, vh.value), probabilities, vh));
         }
