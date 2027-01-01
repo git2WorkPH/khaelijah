@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 29 local follow-ups and reviewed knowledge
+
+[Use pnpm jc:draft with follow-ups, checks and SQLite excerpts](../Tasks/Approved/PLATFORM-029.md). The selected pointer matched 19/20 familiar functions and solved 4/20 combined tasks. Variable-length copying remains unreliable.
+
 ## Phase 28 local JC-Model drafting
 
 [Try pnpm jc:draft and review results](../Tasks/Approved/PLATFORM-028.md). The experimental pointer solved one frozen combined task. Familiar accuracy regressed to 10/20. No automatic edits or promotion.

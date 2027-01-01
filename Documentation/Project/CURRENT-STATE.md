@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 28
+# What JC-Model can do after Phase 29
+
+## Phase 29 local follow-ups and reviewed knowledge
+
+[Use pnpm jc:draft with follow-ups, checks and SQLite excerpts](../Tasks/Approved/PLATFORM-029.md). The selected pointer matched 19/20 familiar functions and solved 4/20 combined tasks. Variable-length copying remains unreliable.
 
 ## Phase 28 local JC-Model drafting
 
