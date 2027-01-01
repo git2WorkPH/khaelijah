@@ -1,3 +1,4 @@
+import {classify} from "./digit-errors.js";
 import {bind} from "./copy-bind.js";
 import {probes,digest} from "./copy-tasks.js";
 import {align} from "../training/copy.js";
@@ -23,9 +24,12 @@ function cached(prompt:string){
   return cache.get(prompt)!;
 }
 for(const group of ["number","joint","semantic"] as const){
+  const digits:Record<string,number>={};
   let assisted=0,numbers=0,identifiers=0,exact=0,mass=0,count=0;
   for(const probe of probes){
     const task=probe[group],answer=cached(task.prompt);
+    const kind=classify(answer,String(task.n));
+    digits[kind]=(digits[kind]??0)+1;
     if(assistance&&match(bind(task.prompt,cached),task.answer)==="match")assisted++;
     if(match(answer,task.answer)==="match")exact++;
     if(answer&&new RegExp("\\b"+task.n+"\\b").test(answer))numbers++;
@@ -41,6 +45,6 @@ for(const group of ["number","joint","semantic"] as const){
         });
     }
   }
-  console.log(JSON.stringify({group,numbers,identifiers,exact,assisted:assistance?assisted:undefined,meanAttention:mass/count,count}));
+  console.log(JSON.stringify({group,numbers,identifiers,exact,digits,assisted:assistance?assisted:undefined,meanAttention:mass/count,count}));
 }
 }
