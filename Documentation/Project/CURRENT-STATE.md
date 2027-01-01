@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 20
+# What JC-Model can do after Phase 23
+
+## Phase 23 tokenization and context
+
+[Training walkthrough and comparison](../Tasks/Approved/PLATFORM-023.md). The sample shrank from 33 tokens to 16. All four configurations passed 0/12 ordinary tasks. No promotion. Next investigate diverse functions and longer examples with independent tests.
 
 JC-Model is a local engineering prototype. You can use it to retrieve reviewed information, plan a change and try narrow coding exercises. A dependable coworker that takes an unfamiliar development request through implementation and testing is still a long-term goal.
 

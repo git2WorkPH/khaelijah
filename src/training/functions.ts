@@ -15,6 +15,10 @@ export function build(first:string,replay:string,root:string){
   loadApple(root,s,"best");
   const loss=evaluateLoss(s.model,s.validation);
   if(!Number.isFinite(loss)||Math.abs(loss-s.best)>1e-7)throw new Error("Invalid parent");
+  return prepare(s,root,context);
+}
+
+export function prepare(s:ReturnType<typeof parent>,root:string,context:number){
   const held=new Set(tasks.map(t=>t.prompt));
   for(const q of held)if(s.lex.encode(q).length+1>=context)throw new Error("Long prompt");
   function batches(lines:string[]){

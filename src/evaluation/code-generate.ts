@@ -1,9 +1,9 @@
 import {BOS,EOS} from "../model/trainable/tokenizer.js";
 import {build} from "../training/codebench.js";
-import {context,size} from "../training/prose.js";
-export function generate(s:ReturnType<typeof build>,prompt:string,limit=64){
+export function generate(s:ReturnType<typeof build>,prompt:string,limit=64,slidePrompt=false){
+  const {context}=s.model.config,size=s.model.vocabularySize;
   const ids=[BOS,...s.lex.encode(prompt)];
-  if(ids.length>=context)throw new Error("Prompt exceeds context");
+  if(!slidePrompt&&ids.length>=context)throw new Error("Prompt exceeds context");
   let answer="";
   for(let i=0;i<limit;i++){
     const inputs=Int32Array.from(ids.slice(-context)),n=inputs.length;
