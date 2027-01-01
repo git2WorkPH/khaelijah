@@ -1,9 +1,11 @@
+import {pointer} from "./pointer.js";
 import { Matrix, rotary, type Kernel, add, addBias, embedding, layerNorm, maskedSoftmax, matmul, relu, scale, transpose } from "./operations.js";
 import { ParameterRegistry, SeededRandom, type Parameter } from "./parameters.js";
 import { BYTE_VOCABULARY_SIZE, PAD } from "./tokenizer.js";
 
 export interface DecoderConfig {
   readonly context: number;
+  readonly pointer?: boolean;
   readonly width: number;
   readonly blocks: number;
   readonly heads: number;
@@ -102,6 +104,10 @@ export class CausalDecoder {
       linear(`${prefix}.ff1`, config.width, config.feedForward); linear(`${prefix}.ff2`, config.feedForward, config.width);
     }
     norm("final"); linear("vocabulary", config.width, vocabularySize);
+    if(config.pointer){
+      this.registry.create("gate.weight",[config.width,1],"zero");
+      this.registry.create("gate.bias",[1,1],"zero").values[0]=-3;
+    }
   }
   parameters(): readonly Parameter[] { return this.registry.parameters(); }
 
@@ -134,6 +140,8 @@ export class CausalDecoder {
     const tokens = tape.op(embedding(p("token").value, [...batch.inputs]), p("token"));
     if(!Number.isSafeInteger(offset)||offset<0||offset+t>this.config.context)throw new Error("Position outside context");
     const rope=this.config.position==="rope";
+    let copyHead:Node|undefined;
+    if(this.config.pointer&&b!==1)throw new Error("Pointer requires one sequence");
     let x=tokens;
     if(!rope){
       const positions = tape.op(embedding(p("position").value, Array.from({ length: b * t }, (_, i) => offset+i % t)), p("position"));
@@ -154,6 +162,7 @@ export class CausalDecoder {
           const kt = tape.op(transpose(kh.value), kh), scores = tape.op(matmul(qh.value, kt.value), qh, kt);
           const scaled = tape.op(scale(scores.value, 1 / Math.sqrt(headWidth)), scores);
           const probabilities = tape.op(maskedSoftmax(scaled.value, mask), scaled);
+          if(this.config.pointer&&block===this.config.blocks-1&&head===0)copyHead=probabilities;
           // Add the gradient of 0.2 * mean(-log attention[query,source]).
           // The forward path stays unchanged, including during free generation.
           const pairs=batch.copyPairs;
@@ -183,7 +192,11 @@ export class CausalDecoder {
     }
     const final = norm(x, "final");
     if(capture && !training)capture(final.value.data.slice());
-    const output = linear(final, "vocabulary");
+    let output = linear(final, "vocabulary");
+    if(copyHead){
+      const gate=linear(final,"gate");
+      output=tape.op(pointer(output.value,gate.value,copyHead.value,batch.inputs),output,gate,copyHead);
+    }
     const handle = training ? {} : null;
     if (handle) this.cache.set(handle, { tape, output });
     return { logits: output.value.data.slice(), cache: handle };
