@@ -31,21 +31,45 @@ const entries=[
   ["isLogicalOrCoalescingAssignmentOperator","logical or coalescing assignment","76, 77 or 78"]
 ] as const;
 
-export function material(){
+const extra=[
+  ["isTokenKind","token kind","0 through 165 inclusive"],
+  ["isCompoundAssignment","compound assignment","65 through 79 inclusive"],
+  ["isCommaToken","comma token","28"],
+  ["isColonToken","colon token","59"],
+  ["isAsteriskToken","asterisk token","42"],
+  ["isIdentifier","identifier","80"],
+  ["isBigIntLiteral","big int literal","10"],
+  ["isCaseKeyword","case keyword","84"],
+  ["isDefaultModifier","default modifier","90"],
+  ["isAsyncModifier","async modifier","134"],
+  ["isImportKeyword","import keyword","102"],
+  ["isAwaitKeyword","await keyword","135"],
+  ["isExclamationToken","exclamation token","54"],
+  ["isExportModifier","export modifier","95"],
+  ["isAbstractModifier","abstract modifier","128"],
+  ["isAccessorModifier","accessor modifier","129"],
+  ["isDotDotDotToken","dot dot dot token","26"],
+  ["isEqualsGreaterThanToken","equals greater than token","39"]
+] as const;
+
+export function material(expanded=false){
   const meta=JSON.parse(readFileSync(resolve("typescript/package.json"),"utf8"));
   checkRights({...permit,package:meta.name,version:meta.version,license:meta.license,
     sourceHash:hash(resolve("typescript")),licenseHash:hash(resolve("typescript/LICENSE.txt"))});
-  return entries.map(([id,label,rule])=>{
+  return (expanded?[...entries,...extra]:entries).map(([id,label,rule])=>{
     const fn=(ts as unknown as Record<string,(x:number)=>boolean>)[id]!;
     const source=Function.prototype.toString.call(fn);
     const m=source.match(/^function \w+\((\w+)\) \{\s*return ([^;]+);\s*\}$/);
     if(!m)throw new Error("Unexpected compiler function");
-    const expr=m[2]!.replace(/\s*\/\*.*?\*\//g,"").replace(new RegExp("\\b"+m[1]+"\\b","g"),"x");
+    const node=m[2]!.startsWith(m[1]+".kind === ");
+    const body=node?m[2]!.replace(m[1]+".kind","x"):m[2]!;
+    const expr=body.replace(/\s*\/\*.*?\*\//g,"").replace(new RegExp("\\b"+m[1]+"\\b","g"),"x");
     const answer=" function f(x:number){return "+expr+";}";
     const request="is x a "+label+" ("+rule+")";
     const prompt="TS function f(x:number). "+request+".";
     const inputs=[...Array.from({length:170},(_,i)=>i-1),8231,8232,8233,8234];
-    const task:Task={id,prompt,output:"boolean",cases:inputs.map(x=>[x,fn(x)])};
+    const invoke=node?(x:number)=>(fn as unknown as (n:{kind:number})=>boolean)({kind:x}):fn;
+    const task:Task={id,prompt,output:"boolean",cases:inputs.map(x=>[x,invoke(x)])};
     if(score(task,answer).status!=="pass")throw new Error("Compiler equivalence failed");
     return {id,label,rule,answer,prompt,task};
   });
