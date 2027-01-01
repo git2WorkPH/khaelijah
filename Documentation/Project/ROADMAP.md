@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 23 tokenization and context
+
+[Training walkthrough and comparison](../Tasks/Approved/PLATFORM-023.md). The sample shrank from 33 tokens to 16. All four configurations passed 0/12 ordinary tasks. No promotion. Next investigate diverse functions and longer examples with independent tests.
+
 ## Phase 22 complete TypeScript functions
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-022.md). JC passed 0/12 before and after training. Local Qwen passed 2/12. No promotion. Next investigate code tokenization and context length.
