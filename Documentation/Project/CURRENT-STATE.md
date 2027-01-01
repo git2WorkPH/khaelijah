@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 27
+# What JC-Model can do after Phase 28
+
+## Phase 28 local JC-Model drafting
+
+[Try pnpm jc:draft and review results](../Tasks/Approved/PLATFORM-028.md). The experimental pointer solved one frozen combined task. Familiar accuracy regressed to 10/20. No automatic edits or promotion.
 
 ## Phase 27 independent generation
 
