@@ -5,9 +5,10 @@ import {grade} from "./code-grade.js";
 import type {Task} from "./code-tasks.js";
 
 const library=readFileSync(createRequire(import.meta.url).resolve("typescript/lib/lib.es5.d.ts"),"utf8");
-function compile(source:string){
+const iterable=["symbol","iterable"].map(name=>readFileSync(createRequire(import.meta.url).resolve("typescript/lib/lib.es2015."+name+".d.ts"),"utf8")).join("\n");
+export function compile(source:string,arrays=false){
   const options:ts.CompilerOptions={strict:true,noEmit:true,noResolve:true,noLib:true,types:[],skipLibCheck:true,target:ts.ScriptTarget.ES2022};
-  const files=new Map([["answer.ts",source],["lib.d.ts",library]]);
+  const files=new Map([["answer.ts",source],["lib.d.ts",arrays?library+"\n"+iterable:library]]);
   const program=ts.createProgram([...files.keys()],options,{
     getSourceFile(name){
       const value=files.get(name);
