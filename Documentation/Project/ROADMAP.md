@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 25 copy attention and paraphrases
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-025.md). Attention improved, but unfamiliar three-digit copying still failed. The trained model lost some prior accuracy. No promotion.
+
 ## Phase 24 TypeScript generalization
 
 [Dataset, reproduction and results](../Tasks/Approved/PLATFORM-024.md). After training, 44 of 60 answers compiled, up from one. No complete combined task passed. Test number copying and paraphrase transfer next. No promotion.
