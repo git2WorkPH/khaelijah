@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 30 evidence and checked correction
+
+[Try multi-turn requests and see benchmark results](../Tasks/Approved/PLATFORM-030.md). The local CLI passed the narrow batch-rule exercise. Real project rules failed and three-digit copying regressed. Corrections must pass retained checks.
+
 ## Phase 29 local follow-ups and reviewed knowledge
 
 [Use pnpm jc:draft with follow-ups, checks and SQLite excerpts](../Tasks/Approved/PLATFORM-029.md). The selected pointer matched 19/20 familiar functions and solved 4/20 combined tasks. Variable-length copying remains unreliable.

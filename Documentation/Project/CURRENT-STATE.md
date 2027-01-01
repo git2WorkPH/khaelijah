@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 29
+# What JC-Model can do after Phase 30
+
+## Phase 30 evidence and checked correction
+
+[Try multi-turn requests and see benchmark results](../Tasks/Approved/PLATFORM-030.md). The local CLI passed the narrow batch-rule exercise. Real project rules failed and three-digit copying regressed. Corrections must pass retained checks.
 
 ## Phase 29 local follow-ups and reviewed knowledge
 
