@@ -1,5 +1,5 @@
 import {reviewed} from "./reviewed.js";
-import type {SqliteKnowledgeStore} from "../knowledge/sqlite-store.js";
+import {SqliteKnowledgeStore} from "../knowledge/sqlite-store.js";
 import {draft} from "../evaluation/local-draft.js";
 import {score} from "../evaluation/function-grade.js";
 
@@ -81,4 +81,9 @@ export function session(predict:(q:string)=>string|null,search:(id:string,q:stri
     return [...(ref?["Context: "+ref.id+" v"+ref.version+" (influence unverified)"]:[]),
       ...(change||append?["Request: "+request]:[]),...(answer!==null?[answer]:[]),result.status];
   };
+}
+
+export async function readEvidence(path:string,id:string,query:string){
+  using store=new SqliteKnowledgeStore(path,{readOnly:true});
+  return await lookup(store,id,query);
 }

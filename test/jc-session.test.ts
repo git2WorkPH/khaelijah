@@ -77,3 +77,20 @@ test("chain an operation without reusing model output as an instruction",async()
   assert.deepEqual((await turn("then double")).slice(0,2),["Request: increase x by 17 then double","second"]);
   assert.equal((await turn("/again"))[0],"second");
 });
+
+import {readEvidence} from "../dist/agent/jc-session.js";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+test("read-only lookup completes before SQLite disposal",async()=>{
+  const dir=mkdtempSync(join(tmpdir(),"jc-review-")),file=join(dir,"fixture.sqlite");
+  try{
+    {
+      using db=new SqliteKnowledgeStore(file);
+      db.submitSource(source);db.reviewSource(id,review);insert(db);
+    }
+    const ref=await readEvidence(file,id,"batches");
+    assert.match(ref.text,/Split lists/);
+    assert.equal(ref.version,1);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});

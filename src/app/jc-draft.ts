@@ -4,8 +4,7 @@ import {enableAccelerate} from "../model/trainable/accelerate.js";
 import {setup,assess,rank} from "../training/length.js";
 import {loadApple} from "../training/apple-state.js";
 import {generate} from "../evaluation/code-generate.js";
-import {lookup,session} from "../agent/jc-session.js";
-import {SqliteKnowledgeStore} from "../knowledge/sqlite-store.js";
+import {readEvidence,session} from "../agent/jc-session.js";
 import * as consistency from "../training/consistency.js";
 
 async function main(){
@@ -24,10 +23,7 @@ async function main(){
   const turn=session(q=>{
     if(s.lex.encode(q).length+1>=s.model.config.context)throw new Error();
     return generate(s,q,96);
-  },async(id,query)=>{
-    using store=new SqliteKnowledgeStore(process.env.JC_KNOWLEDGE_DB??"data/knowledge.sqlite",{readOnly:true});
-    return lookup(store,id,query);
-  });
+  },(id,query)=>readEvidence(process.env.JC_KNOWLEDGE_DB??"data/knowledge.sqlite",id,query));
   const lines=createInterface({input:process.stdin,crlfDelay:Infinity});
   for await(const line of lines){
     if(line.trim()==="/quit")break;
