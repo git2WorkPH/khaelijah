@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 28 local JC-Model drafting
+
+[Try pnpm jc:draft and review results](../Tasks/Approved/PLATFORM-028.md). The experimental pointer solved one frozen combined task. Familiar accuracy regressed to 10/20. No automatic edits or promotion.
+
 ## Phase 27 independent generation
 
 [Selection, training and results](../Tasks/Approved/PLATFORM-027.md). Both replay models matched 20/20 familiar functions and 4/20 paraphrases. Neither solved a complete combined task or copied the three-digit values. No promotion.
