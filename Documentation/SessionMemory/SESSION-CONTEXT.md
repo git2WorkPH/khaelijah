@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 27 independent generation
+
+[Selection, training and results](../Tasks/Approved/PLATFORM-027.md). Both replay models matched 20/20 familiar functions and 4/20 paraphrases. Neither solved a complete combined task or copied the three-digit values. No promotion.
+
 ## Phase 26 learned copying and retention
 
 [Controlled comparison and reproduction](../Tasks/Approved/PLATFORM-026.md). The pointer improved validation loss but matched 2/20 familiar functions versus 19/20 for the control. Neither solved a combined task. No promotion. Next add independent free-generation retention checks.

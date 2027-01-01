@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 26
+# What JC-Model can do after Phase 27
+
+## Phase 27 independent generation
+
+[Selection, training and results](../Tasks/Approved/PLATFORM-027.md). Both replay models matched 20/20 familiar functions and 4/20 paraphrases. Neither solved a complete combined task or copied the three-digit values. No promotion.
 
 ## Phase 26 learned copying and retention
 
