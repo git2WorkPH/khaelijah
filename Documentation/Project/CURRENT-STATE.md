@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 30
+# What JC-Model can do after Phase 31
+
+## Phase 31 reviewed TypeScript compiler material
+
+[Review and training results](../Tasks/Approved/PLATFORM-031.md). The experimental model passed 8/8 training prompts but 0/8 new wordings and 0/2 unseen functions. Phase 30 remains the local default.
 
 ## Phase 30 evidence and checked correction
 

@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 31 reviewed TypeScript compiler material
+
+[Review and training results](../Tasks/Approved/PLATFORM-031.md). The experimental model passed 8/8 training prompts but 0/8 new wordings and 0/2 unseen functions. Phase 30 remains the local default.
+
 ## Phase 30 evidence and checked correction
 
 [Try multi-turn requests and see benchmark results](../Tasks/Approved/PLATFORM-030.md). The local CLI passed the narrow batch-rule exercise. Real project rules failed and three-digit copying regressed. Corrections must pass retained checks.
