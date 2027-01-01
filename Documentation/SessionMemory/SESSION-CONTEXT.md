@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 26 learned copying and retention
+
+[Controlled comparison and reproduction](../Tasks/Approved/PLATFORM-026.md). The pointer improved validation loss but matched 2/20 familiar functions versus 19/20 for the control. Neither solved a combined task. No promotion. Next add independent free-generation retention checks.
+
 ## Phase 25 copy attention and paraphrases
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-025.md). Attention improved, but unfamiliar three-digit copying still failed. The trained model lost some prior accuracy. No promotion.

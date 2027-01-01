@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 25
+# What JC-Model can do after Phase 26
+
+## Phase 26 learned copying and retention
+
+[Controlled comparison and reproduction](../Tasks/Approved/PLATFORM-026.md). The pointer improved validation loss but matched 2/20 familiar functions versus 19/20 for the control. Neither solved a combined task. No promotion. Next add independent free-generation retention checks.
 
 ## Phase 25 copy attention and paraphrases
 
