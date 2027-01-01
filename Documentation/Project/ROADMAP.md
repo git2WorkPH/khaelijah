@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 22 complete TypeScript functions
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-022.md). JC passed 0/12 before and after training. Local Qwen passed 2/12. No promotion. Next investigate code tokenization and context length.
+
 ## Phase 21 TypeScript expression benchmark
 
 [Offline comparison and limitations](../Tasks/Approved/PLATFORM-021.md). All primary Qwen responses hit the token limit. Neither JC checkpoint passed a task. No promotion.

@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 22 complete TypeScript functions
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-022.md). JC passed 0/12 before and after training. Local Qwen passed 2/12. No promotion. Next investigate code tokenization and context length.
+
 ## PLATFORM-021 handoff
 
 Completed on task/platform-021-codebench from master. [Verified comparison and reproduction](../Tasks/Approved/PLATFORM-021.md). Qwen weights verified. All models 0/12 on the original screen, with all Qwen outputs truncated. Separate format diagnostic Qwen 1/12 and JC 0/12. Next evaluate format and correctness independently. Preserve unrelated edits. No promotion.
