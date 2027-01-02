@@ -42,3 +42,11 @@ export function report(predict:Predict){
   const combined=combinations.filter(r=>score(r.task,predict(r.task.prompt)).status==="pass").length;
   return {families,unseen,familiar,novel,combined,copy:copyReport(predict)};
 }
+
+// Experimental two-checkpoint policy. Never inspect the expected output.
+export function specialist(prompt:string){
+  if(!/^TS function f\([a-z]{1,8}:number\)\. /.test(prompt))return false;
+  const request=prompt.slice(prompt.indexOf(". ")+2);
+  return /^.+ \(\d+(?: through \d+ inclusive|(?:, \d+)* or \d+)?\)\.$/.test(request)
+    || (/\b[1-9]\d{2}\b/.test(request)&&request.match(/\d+/g)?.length===1);
+}

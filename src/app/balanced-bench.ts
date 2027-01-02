@@ -4,7 +4,7 @@ import {balanced} from "../training/balanced.js";
 import {assess,rank} from "../training/compiler-run.js";
 import {loadApple} from "../training/apple-state.js";
 import {generate} from "../evaluation/code-generate.js";
-import {report} from "../evaluation/balanced.js";
+import {report,specialist} from "../evaluation/balanced.js";
 
 const args=process.argv.slice(3),root=args.pop(),seed=Number(process.argv[2]);
 if(!root||!/^data\/balanced-[a-zA-Z0-9]{6}$/.test(root)||!lstatSync(root).isDirectory())throw new Error("Invalid trial");
@@ -31,6 +31,7 @@ for(const fraction of [0,0.75,1]){
 }
 if(!Number.isFinite(best))throw new Error("No passing baseline");
 console.log(JSON.stringify({seed,selected}));
+const parent=new Map<string,string|null>();
 for(const fraction of [0,0.75,1]){
   apply(fraction);
   const cache=new Map<string,string|null>();
@@ -39,4 +40,13 @@ for(const fraction of [0,0.75,1]){
     return cache.get(prompt)!;
   });
   console.log(JSON.stringify({seed,fraction,result}));
+  if(fraction===0)for(const [q,a] of cache)parent.set(q,a);
+  if(fraction===1){
+    const routed=report(q=>{
+      const source=specialist(q)?cache:parent;
+      if(!source.has(q))throw new Error("Missing prediction");
+      return source.get(q)!;
+    });
+    console.log(JSON.stringify({seed,routed}));
+  }
 }

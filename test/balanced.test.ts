@@ -51,3 +51,14 @@ test("normalized assistance preserves generated operation and refuses ambiguous 
   assert.equal(normalized(item.prompt+" then add 2",()=>assert.fail()),null);
   assert.equal(normalized(item.prompt,()=>null),null);
 });
+
+import {specialist} from "../dist/evaluation/balanced.js";
+import {familiar} from "../dist/training/consistency.js";
+import {validation} from "../dist/training/ground-data.js";
+test("experimental routing protects earlier validation families",()=>{
+  for(const r of [...familiar.flat(),...validation.flatMap(t=>[...t.evidence,...t.turns])])assert.equal(specialist(r.prompt),false);
+  for(const r of split().pool)assert.equal(specialist(r.prompt),true);
+  assert.equal(specialist("TS function f(rate:number). add 435 to rate."),true);
+  assert.equal(specialist("TS function f(rate:number). add 435 then subtract 3."),false);
+  assert.equal(specialist("Reference 435"),false);
+});
