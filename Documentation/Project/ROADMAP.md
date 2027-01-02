@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 33 balanced copying across seeds
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-033.md). Both seeds improved copying and lost familiar skills. Phase 30 remains the default. Next validate the experimental two-checkpoint rule on fresh mixed requests and investigate ranges.
+
 ## Phase 32 compiler transfer and local reviewer comparison
 
 [Verified results and reproduction](../Tasks/Approved/PLATFORM-032.md). The blend passed 1/4 unseen functions and retained 19/20 familiar tasks. Keep Phase 30 as default. Next balance the predicate families across seeds.
