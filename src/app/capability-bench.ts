@@ -7,6 +7,10 @@ import {independent,measure,select} from "../evaluation/capabilities.js";
 
 const args=process.argv.slice(4),root=args.pop(),seed=Number(process.argv[2]);
 if(!root||!/^data\/capability-[a-zA-Z0-9]{6}$/.test(root)||!lstatSync(root).isDirectory())throw new Error("Invalid trial");
+for(const pass of [1,2]){
+  const path=root+"/"+pass;
+  if(!lstatSync(path).isDirectory()||!lstatSync(path+"/latest.bin").isFile())throw new Error("Incomplete training");
+}
 const state=await prepare(seed,process.argv[3],args);
 const predict=(prompt:string)=>generate(state,prompt,96);
 function metrics(){
