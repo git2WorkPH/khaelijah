@@ -1,5 +1,9 @@
 # Project Session Context — 2026-09-28
 
+## Phase 36 capability checks and practical behavior
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-036.md). Both candidates improved new range and triple probes but lost an array validation case. Both selectors kept Phase 35. Phase 30 remains the coworker default. Next address malformed method calls and test on fresh wording.
+
 ## Phase 35 mixed checkpoint selection
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-035.md). Both seeds reached 17/24 independent compiler prompts and 9/10 pairs. Explicit ranges regressed and practical syntax matches remained 0/18. Phase 30 stays active. Next add range validation and practical behavioral checks.
