@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 32
+# What JC-Model can do after Phase 33
+
+## Phase 33 balanced copying across seeds
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-033.md). Both seeds improved copying and lost familiar skills. Phase 30 remains the default. Next validate the experimental two-checkpoint rule on fresh mixed requests and investigate ranges.
 
 ## Phase 32 compiler transfer and local reviewer comparison
 
