@@ -1,8 +1,9 @@
 import {mkdirSync,mkdtempSync} from "node:fs";
-import {prepare} from "../training/capability-run.js";
+import {prepare as original} from "../training/capability-run.js";
 import {train,DEFAULT_TRAINING} from "../training/trainer.js";
 import {saveApple,loadApple} from "../training/apple-state.js";
 const start=performance.now(),seed=Number(process.argv[2]);
+const prepare=process.env.JC_SYNTAX_TRIAL==="37"?(await import("../training/syntax.js")).prepare:original;
 const state=await prepare(seed,process.argv[3],process.argv.slice(4));
 const root=mkdtempSync("data/capability-");
 console.log(root,seed,state.training.length);

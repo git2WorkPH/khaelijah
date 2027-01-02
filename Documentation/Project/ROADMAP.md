@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 37 constrained TypeScript comparison
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-037.md). On both selected checkpoints the constrained decoder compiled 36/36 and passed 13/36 behavioral checks versus 0/36 independent successes. Both new runs lost retention. Keep Phase 30 active. Next improve operation selection on unfamiliar wording.
+
 ## Phase 36 capability checks and practical behavior
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-036.md). Both candidates improved new range and triple probes but lost an array validation case. Both selectors kept Phase 35. Phase 30 remains the coworker default. Next address malformed method calls and test on fresh wording.
