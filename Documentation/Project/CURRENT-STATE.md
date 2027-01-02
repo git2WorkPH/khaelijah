@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 34
+# What JC-Model can do after Phase 35
+
+## Phase 35 mixed checkpoint selection
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-035.md). Both seeds reached 17/24 independent compiler prompts and 9/10 pairs. Explicit ranges regressed and practical syntax matches remained 0/18. Phase 30 stays active. Next add range validation and practical behavioral checks.
 
 ## Phase 34 range learning and checkpoint routing
 
