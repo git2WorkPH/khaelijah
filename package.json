@@ -65,6 +65,7 @@
     "jc:draft": "pnpm run build && node --experimental-ffi dist/app/jc-draft.js",
     "research:panel": "pnpm run build && node dist/app/panel.js",
     "research:quality-review": "pnpm run build && node dist/app/quality-review.js",
+    "research:range": "pnpm run build && node --experimental-ffi dist/app/range-trial.js",
     "research:balanced-train": "pnpm run build && node --experimental-ffi dist/app/balanced-train.js",
     "research:balanced-bench": "pnpm run build && node --experimental-ffi dist/app/balanced-bench.js",
     "research:compiler-train": "pnpm run build && node --experimental-ffi dist/app/compiler-train.js",
