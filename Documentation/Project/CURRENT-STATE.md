@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 36
+# What JC-Model can do after Phase 37
+
+## Phase 37 constrained TypeScript comparison
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-037.md). On both selected checkpoints the constrained decoder compiled 36/36 and passed 13/36 behavioral checks versus 0/36 independent successes. Both new runs lost retention. Keep Phase 30 active. Next improve operation selection on unfamiliar wording.
 
 ## Phase 36 capability checks and practical behavior
 
