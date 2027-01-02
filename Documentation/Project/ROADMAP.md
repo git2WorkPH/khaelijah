@@ -1,5 +1,9 @@
 # Local AI engineering platform roadmap
 
+## Phase 34 range learning and checkpoint routing
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-034.md). Both seeds retained 76/76 validation cases. Compiler regression and inconsistent triples keep the experiment out of the default workflow. Phase 30 remains active. Next address these gaps and practical task wording.
+
 ## Phase 33 balanced copying across seeds
 
 [Results and reproduction](../Tasks/Approved/PLATFORM-033.md). Both seeds improved copying and lost familiar skills. Phase 30 remains the default. Next validate the experimental two-checkpoint rule on fresh mixed requests and investigate ranges.
