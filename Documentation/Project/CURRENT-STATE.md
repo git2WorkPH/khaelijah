@@ -1,4 +1,8 @@
-# What JC-Model can do after Phase 35
+# What JC-Model can do after Phase 36
+
+## Phase 36 capability checks and practical behavior
+
+[Results and reproduction](../Tasks/Approved/PLATFORM-036.md). Both candidates improved new range and triple probes but lost an array validation case. Both selectors kept Phase 35. Phase 30 remains the coworker default. Next address malformed method calls and test on fresh wording.
 
 ## Phase 35 mixed checkpoint selection
 
